@@ -336,7 +336,21 @@ const KIND = {'Studio':'studio', '1 bed':'one-bedroom', '2 bed':'two-bedroom', '
 /* ================= tower hero ================= */
 const TW = {sec:$('#choose'), canvas:$('#twCanvas'), svg:$('#twSvg'), tip:$('#twTip'), list:$('#twList'), chips:$('#twChips')};
 const TR = MAP.tower.res;
-const layoutTower = () => cover(TW.canvas, TR[0], TR[1], TW.sec, innerWidth < 900 || innerWidth < 1025 && innerHeight < 481 ? .66 : .5);
+const upright = () => innerWidth <= 1024 && innerHeight > innerWidth;
+const ROOF = .125, BASE = .819, TL = .5389, TRR = .7415;   // the tower inside the picture
+const offY = n => { let y = 0; while(n && n !== TW.sec){ y += n.offsetTop; n = n.offsetParent; } return y; };
+const lying = () => innerWidth < 1025 && innerHeight < 481 && innerWidth > innerHeight;
+/* phone: the whole tower stands clear. Upright: under the words, to the right of the filters. On its side: at the right edge, under the header */
+function layoutPhone(){
+  const lay = lying(), lead = $('.tw-lead'), W = TW.sec.clientWidth, side = $('.tw-side'), base = offY(side) - (lay ? 4 : 8);
+  const top = lay ? 74 : offY(lead) + lead.offsetHeight + (innerWidth > 600 ? 60 : 30), col = Math.max(112, TW.chips.offsetWidth) + 24, ratio = TR[0]/TR[1], part = (TRR - TL)*ratio;
+  const h = Math.max(1, Math.min((base - top)/(BASE - ROOF), lay ? 1e4 : (W - col - 14)/part)), w = h*ratio, y = base - BASE*h;
+  const l = lay ? W - 22 - TRR*w : (col + W)/2 - (TL + TRR)/2*w;
+  Object.assign(TW.canvas.style, {width:w + 'px', height:h + 'px', left:l + 'px', top:y + 'px'});
+  TW.canvas.classList.toggle('short', y + h < TW.sec.clientHeight - 1);
+  for(const [k, v] of [['--gt', Math.max(0, y + 2)], ['--gr', y + ROOF*h], ['--gl', offY(lead) + lead.offsetHeight], ['--gx', Math.max(0, l + 2)], ['--tl', l + TL*w]]) TW.sec.style.setProperty(k, v + 'px');
+}
+const layoutTower = () => { if(upright() || lying()) return layoutPhone(); TW.canvas.classList.remove('short'); cover(TW.canvas, TR[0], TR[1], TW.sec, innerWidth < 900 ? .66 : .5); };
 let hoverF = null;
 function setHover(f){
   hoverF = f;
@@ -388,13 +402,76 @@ function drawTower(){ window.SAHRA_I18N.state.filter = filter;
   TW.list.querySelectorAll('button').forEach(b => { const f = +b.dataset.f;
     b.onmouseenter = () => setHover(f); b.onmouseleave = () => setHover(null); b.onfocus = () => setHover(f); b.onclick = () => flyIn(f); });
   TW.chips.innerHTML = ['all','Studio','1 bed','2 bed','3 bed'].map(t => `<button class="chip" data-f="${t}" aria-pressed="${filter === t}">${T(t === 'all' ? 'All homes' : t)}</button>`).join('');
-  TW.chips.querySelectorAll('.chip').forEach(b => b.onclick = () => { filter = b.dataset.f; drawTower(); TW.chips.querySelector(`[data-f="${filter}"]`).focus({preventScroll:true}); });
+  TW.chips.querySelectorAll('.chip').forEach(b => b.onclick = () => { filter = b.dataset.f; drawTower(); TW.chips.querySelector(`[data-f="${filter}"]`).focus({preventScroll:true}); calm(); if(upright() || matchMedia('(pointer:coarse)').matches){ setHover(null); towerTip(null); wave(); } });
   interest({'Studio':'Studio','1 bed':'One bedroom','2 bed':'Two bedrooms','3 bed':'Three bedrooms'}[filter] || 'Not sure yet');
   const tot = FLOORS.reduce((a, f) => a + avail(f).length, 0);
   $('#twCount').textContent = tot;
   if(LANG === 'uk') $('#twWord').textContent = `${tot % 10 === 1 && tot % 100 !== 11 ? 'вільна квартира' : tot % 10 > 1 && tot % 10 < 5 && (tot % 100 < 12 || tot % 100 > 14) ? 'вільні квартири' : 'вільних квартир'} у вежі A`;
   const free = FLOORS.flatMap(f => avail(f)), ar = free.map(u => u.net), lo = Math.floor(Math.min(...ar)), hi = Math.ceil(Math.max(...ar));
   $('#twArea').textContent = !ar.length ? '' : T('{0}{1}, from {2} (illustrative)', lo === hi ? '' : T('{0} to ', lo), `${hi}\u00a0${M2}`, aed(Math.min(...free.map(u => FROM[u.type])))).replace(/(from|від|AED) (?=AED|\d|\()/g, '$1\u00a0');
+}
+
+/* ---- fingers on the tower: a tap opens the floor, a held finger slides along it, a swipe scrolls the page ---- */
+function floorAt(x, y){
+  const b = TW.canvas.getBoundingClientRect(), px = (x - b.left)/b.width, py = (y - b.top)/b.height, pad = 26/b.width;
+  if(px < TL - pad || px > TRR + pad) return null;
+  const q = Math.min(TRR, Math.max(TL, px)), F = MAP.tower.floors;
+  const at = (a, m, z) => q <= m[0] ? a[1] + (m[1] - a[1])*(q - a[0])/(m[0] - a[0]) : m[1] + (z[1] - m[1])*(q - m[0])/(z[0] - m[0]);
+  const top = f => at(F[f][0], F[f][1], F[f][2]), low = f => at(F[f][5], F[f][4], F[f][3]);
+  if(py < top(24) - .05 || py > low(3) + .03) return null;
+  const gap = f => Math.abs(py - (top(f) + low(f))/2);   // the bands overlap at the corner of the house: the nearest middle wins
+  return FLOORS.reduce((a, f) => gap(f) < gap(a) ? f : a, FLOORS[0]);
+}
+function fingerTip(f, title, text){
+  const t = TW.tip, n = avail(f).length; t.classList.remove('ucard');
+  t.innerHTML = `<b>${title || T('Floor {0}', f)}</b><span>${text ? text.trim() : (n ? T('{0} {1} available', n, plural(n)) : filter === 'all' ? T('Fully reserved') : T('No {0} homes available', T(filter)))}</span>`;
+  const c = TW.canvas, x = c.offsetLeft + TL*c.offsetWidth - t.offsetWidth - 8, y = c.offsetTop + centroid(MAP.tower.floors[f])[1]*c.offsetHeight - t.offsetHeight/2;
+  t.style.left = Math.max(8, x) + 'px'; t.style.top = Math.max(70, y) + 'px'; t.style.opacity = 1;
+}
+{ let t0 = null, hold = 0, slide = false;
+  const end = () => { clearTimeout(hold); t0 = null; slide = false; };
+  const show = f => { if(f && f !== hoverF){ setHover(f); fingerTip(f); } };
+  TW.svg.addEventListener('touchstart', e => {
+    end(); calm(); if(e.touches.length > 1 || state.view !== 'tower') return;
+    const p = e.touches[0], f = floorAt(p.clientX, p.clientY); if(!f) return;
+    t0 = {x:p.clientX, y:p.clientY, f}; show(f);
+    hold = setTimeout(() => { slide = !!t0; }, 170);
+  }, {passive:true});
+  TW.svg.addEventListener('touchmove', e => {
+    if(!t0) return; const p = e.touches[0];
+    if(slide){ if(e.cancelable) e.preventDefault(); const f = floorAt(p.clientX, p.clientY); if(f){ t0.f = f; show(f); } return; }
+    if(Math.hypot(p.clientX - t0.x, p.clientY - t0.y) > 9){ end(); setHover(null); towerTip(null); }   // a swipe: the page scrolls
+  }, {passive:false});
+  TW.svg.addEventListener('touchend', e => { if(!t0) return; if(e.cancelable) e.preventDefault(); const f = t0.f; end(); flyIn(f); }, {passive:false});
+  TW.svg.addEventListener('touchcancel', () => { end(); setHover(null); towerTip(null); });
+  TW.svg.addEventListener('contextmenu', e => { if(matchMedia('(pointer:coarse)').matches) e.preventDefault(); });
+}
+/* a wave of light climbs the tower: at the opening, after a filter is chosen, and twice more until somebody touches it */
+let waveT = [], waveNext = 0, touched = false;
+function waveStop(){ waveT.forEach(clearTimeout); waveT = []; TW.svg.querySelectorAll('.wave').forEach(p => p.classList.remove('wave')); }
+function calm(){ touched = true; clearTimeout(waveNext); waveStop(); }
+function wave(then){
+  waveStop(); if(RM || state.view !== 'tower') return;
+  FLOORS.forEach((f, i) => { if(!avail(f).length) return; const p = TW.svg.querySelector(`.fl[data-f="${f}"]`);
+    waveT.push(setTimeout(() => p.classList.add('wave'), i*42), setTimeout(() => p.classList.remove('wave'), i*42 + 190)); });
+  if(then) waveT.push(setTimeout(then, FLOORS.length*42 + 350));
+}
+function waveOpen(){
+  const onHand = () => upright() || matchMedia('(pointer:coarse)').matches;
+  if(!onHand()) return;
+  const tip = () => { if(touched || state.view !== 'tower') return; 
+    let f = 14, roomy = true;
+    if(upright()){ const c = TW.canvas, cta = $('.tour-cta'), low = offY(cta) + cta.offsetHeight, y = low + 34; roomy = offY($('.tw-side')) - low > 110;   // beside the tower, under the buttons
+      const gap = n => Math.abs(c.offsetTop + centroid(MAP.tower.floors[n])[1]*c.offsetHeight - y - (roomy ? 20 : 0)); f = FLOORS.reduce((a, n) => gap(n) < gap(a) ? n : a, 3); }
+    else if(lying()){ const c = TW.canvas, cta = $('.tour-cta'), y = offY(cta) + cta.offsetHeight/2; roomy = innerWidth > 780;   // in the row of the tour button, clear of the words
+      const gap = n => Math.abs(c.offsetTop + centroid(MAP.tower.floors[n])[1]*c.offsetHeight - y); f = FLOORS.reduce((a, n) => gap(n) < gap(a) ? n : a, 3); }
+    setHover(f); fingerTip(f, T('Tap a floor'), roomy ? T('or hold and slide along the tower') : ' ');
+    waveT.push(setTimeout(() => { if(!touched){ setHover(null); towerTip(null); } }, 3200)); };
+  let n = 0; const go = () => { if(touched || state.view !== 'tower' || n > 2) return;
+    if(document.hidden || TW.sec.getBoundingClientRect().bottom < innerHeight*.5){ waveNext = setTimeout(go, 2000); return; }
+    wave(n++ ? null : tip); waveNext = setTimeout(go, 9000); };
+  if(RM){ tip(); return; }
+  const t = setInterval(() => { if(document.body.classList.contains('locked')) return; clearInterval(t); waveNext = setTimeout(go, 1100); }, 120);
 }
 
 let _cardU = null;
@@ -423,7 +500,7 @@ const lockScroll = on => { for(const n of $$('#hdr,#mmenu,main,footer')) n.inert
 
 function flyIn(f, instant){
   if(state.view !== 'tower') return;
-  state.floor = f; state.view = 'floor'; state.unit = null;
+  calm(); state.floor = f; state.view = 'floor'; state.unit = null;
   history.pushState({f}, '', '#floor='+f);
   setHover(null); towerTip(null); floorImg(f);   // starts loading during the flight, ready on landing
   const g = G(); if(g) g.killTweensOf([TW.canvas, EX.root, ...$$('.tw-ui')]);
@@ -546,7 +623,7 @@ function floorPanel(){
     <div class="ex-fl"><h2 class="serif">${T('Floor {0}', f)}</h2><span class="step"><button id="fUp" aria-label="${T('Floor above')}" ${f >= 24 ? 'disabled' : ''}>↑</button><button id="fDn" aria-label="${T('Floor below')}" ${f <= 3 ? 'disabled' : ''}>↓</button></span></div>
     <p class="lead">${filter === 'all' ? T('{0} of 7 homes available.', n) : T('{0} {1} {2} available on this floor.', n || T('No'), EN ? KIND[filter] : T(filter), plural(n))} ${T('North side looks over the city, south side over the lagoon and park.')}</p>
     ${chipsHTML()}
-    <ul class="units">${DATA[f].map(u => `<li><button data-u="${u.id}" class="${match(u) ? '' : 'off'}${u.st === 's' ? ' sold' : ''}"><b>${u.id}</b><span>${T(u.type)} · ${u.net} ${M2}<small>${T(u.view)} · ${EN ? `balcony\u00a0${u.balc}\u00a0m²` : T('balcony {0} m²', N(u.balc))}</small></span><span class="st" style="--c:${STATUS[u.st][1]}">${T(STATUS[u.st][0])}</span></button></li>`).join('')}</ul>
+    <ul class="units">${DATA[f].map(u => `<li><button data-u="${u.id}" class="${match(u) ? '' : 'off'}${u.st === 's' ? ' sold' : ''}"><b>${u.id}</b><span>${T(u.type)} · ${u.net}\u00a0${M2}<small>${T(u.view)} · ${EN ? `balcony\u00a0${u.balc}\u00a0m²` : T('balcony {0} m²', N(u.balc))}</small></span><span class="st" style="--c:${STATUS[u.st][1]}">${T(STATUS[u.st][0])}</span></button></li>`).join('')}</ul>
     <p class="note">${T('Typical floor shown furnished. Concept for a portfolio: building, layouts and availability are fictional.')}</p>`;
   window.SAHRA_I18N.links(EX.panel); $('#exBackT').onclick = () => closeExplorer();
   $('#fUp').onclick = () => changeFloor(1); $('#fDn').onclick = () => changeFloor(-1);
@@ -635,9 +712,9 @@ function fromHash(pop){
 }
 addEventListener('popstate', () => { goingBack = false; const t = history.state?.tour; if(!TR_.root.hidden && !t) tourShut(); fromHash(true); if(t) tourOpen(0, true); });
 addEventListener('resize', () => { layoutTower(); if(!EX.root.hidden){ layoutFloor(); if(state.unit) zoomTo(state.unit); if(!EX.view.hidden && mode === '3d'){ sizeU(); fitU(); } else if(!EX.view.hidden && mode === '2d') showUnitStage(); } });
-new ResizeObserver(layoutTower).observe(TW.sec);
+{ const o = new ResizeObserver(() => layoutTower()); o.observe(TW.sec); o.observe($('.tw-lead')); o.observe(TW.chips); }
 $('#t').addEventListener('change', e => { e.target.dataset.own = 1; });
-layoutTower(); drawTower();
+drawTower(); layoutTower(); waveOpen();
 if(/floor=|unit=/.test(location.hash)){   // opened from a link: focus moves for screen readers, the ring waits for the first key
   const de = document.documentElement, off = () => { de.classList.remove('from-link'); removeEventListener('keydown', off, true); removeEventListener('pointerdown', off, true); };
   de.classList.add('from-link'); addEventListener('keydown', off, true); addEventListener('pointerdown', off, true);

@@ -9,9 +9,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sahra Residences — park-side living in Dubai">
 <meta property="og:description" content="Concept landing page for a residential development. Brand and data are fictional, made for a portfolio.">
-<meta property="og:image" content="img/tower-1200.webp">
+<meta property="og:url" content="https://rost108.github.io/sahra-residences/">
+<meta property="og:image" content="https://rost108.github.io/sahra-residences/img/share.jpg"><!-- messengers need the full address -->
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sahra Residences tower by the lagoon, Dubai">
 <meta name="twitter:card" content="summary_large_image">
-<script src="i18n.js?v=6"></script>
+<script src="i18n.js?v=8"></script>
 <style>
 /* v25: e-Ukraine by Dmytro Rastvortsev, CC BY 4.0, see fonts/LICENSE.txt */
 @font-face{font-family:"e-Ukraine";src:url(fonts/e-Ukraine-Light.woff2) format("woff2");font-weight:300;font-display:swap}
@@ -488,7 +491,7 @@ header#hdr.dark{background:rgba(28,28,28,.86)}header#hdr.dark .logo,header#hdr.d
 /* v8: the way to a viewing */
 header .wrap>.btn{padding:11px 20px}.nb{white-space:nowrap}
 @media (max-width:560px){header .wrap{gap:10px}header#hdr.compact{padding:8px 0}header .wrap>.btn{min-height:44px;padding:0 14px;letter-spacing:.04em;white-space:nowrap;background:var(--ink);color:var(--bg)}.logo{letter-spacing:.2em}}
-@media (max-width:359px){.bk-lg{display:none}}
+@media (max-width:359px){html:not(:lang(uk)) .bk-lg{display:none}}
 fieldset.field{border:0;min-width:0}.field legend{font-size:14px;opacity:.92;padding:0;margin-bottom:8px}
 .seg{display:flex;gap:4px;padding:4px;border:1px solid rgba(243,239,231,.5);border-radius:999px;max-width:360px}
 .seg label{flex:1;position:relative;font-size:15px;opacity:1;cursor:pointer}
@@ -523,6 +526,42 @@ dialog#dlg .seg label{margin:0;font-size:15px;letter-spacing:0;text-transform:no
 @media (max-width:900px),(max-width:1024px) and (max-height:480px){header#hdr .wrap>.btn{background:var(--ink);color:var(--bg)}}
 @media (prefers-reduced-motion:reduce){section{scroll-margin-top:70px}}
 @media (min-width:900px) and (max-width:1280px){#tourSteps span{display:none}#tourSteps button{padding:0 14px}}
+@media (min-width:901px) and (max-width:1024px) and (orientation:portrait){html header#hdr:not(.compact):not(.menu-on):not(.dark) :is(.logo,nav.top a,.btn,.lang){color:var(--ink)}html header#hdr:not(.compact):not(.menu-on):not(.dark) .btn{border-color:rgba(30,28,26,.4)}html header#hdr:not(.compact):not(.menu-on):not(.dark) .lang{color:var(--ink)!important}}
+/* v30: the words never catch a click meant for the tower */
+.tw-copy .wrap>*{pointer-events:none}.tw-copy .chips button,.tw-copy .wrap>.tour-cta{pointer-events:auto}
+@media (max-width:1024px) and (max-height:480px) and (orientation:landscape){
+ .hero.tw{background:linear-gradient(#f6f2ee 60%,#232a3b 60%)}.tw-canvas.short{-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
+ .tw-grad{background:linear-gradient(180deg,#f6f2ee var(--gt,0px),rgba(246,242,238,0) var(--gr,20%)),linear-gradient(90deg,#f6f2ee max(var(--gx,40%),46%),rgba(246,242,238,0) calc(var(--tl,60%) - 4px))}
+ .tw-tip{padding:7px 12px}.tw-tip b{font-size:16px}.tw-tip span{letter-spacing:.02em;text-transform:none}
+ .tw-lead .pick{display:none}.tw .chips{max-width:calc(var(--tl,60%) - 34px)}
+}
+@media (max-width:700px) and (max-height:480px) and (orientation:landscape){.tw .chips{gap:4px}.tw .chips .chip{padding-left:8px;padding-right:8px;letter-spacing:.02em}}
+/* v30: upright phone: words on top, filters and the tour in a column on the left, the whole tower clear on the right. Sizes of the picture: layoutTower() */
+@media (max-width:1024px) and (orientation:portrait){
+ .hero.tw{min-height:540px;background:linear-gradient(#f6f2ee 70%,#232a3b 70%)}.tw-canvas.short{-webkit-mask:linear-gradient(#000 90%,transparent);mask:linear-gradient(#000 90%,transparent)}
+ .tw-grad{background:linear-gradient(180deg,#f6f2ee var(--gt,30%),rgba(246,242,238,.9) max(var(--gt,30%),var(--gl,38%)),rgba(246,242,238,0) var(--gr,44%))}
+ .tw-copy{top:84px}
+ .tw h1{font-size:clamp(30px,9.6vw,44px);margin-top:8px;line-height:1}
+ @media (min-width:601px){.tw-copy{top:104px}.tw h1{font-size:64px}.tw-lead{font-size:16px}.tw .chips{gap:8px}.tw .chips .chip{min-height:44px;padding:9px 18px}.tw .tour-cta{width:150px;font-size:14px}}
+ .tw-lead{margin-top:8px;font-size:14px;line-height:1.4;max-width:none!important}.tw-lead .pick{display:none}
+ .tw .chips{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:5px;margin-top:22px;width:max-content}
+ .tw .chips .chip{min-height:34px;padding:7px 13px}
+ .tw .tour-cta{display:grid;justify-items:start;gap:6px;width:112px;margin-top:10px;padding:7px 10px 9px 7px;border-radius:18px;font-size:13px;background:rgba(20,18,16,.62)}
+ .tw .tour-cta small{display:none}.tw .tc-thumb{width:38px;height:38px}
+ .tw-side{top:auto;bottom:10px;translate:none;left:12px;right:12px;width:auto;max-height:none;padding:8px;overflow-x:auto}.tw-side .eyebrow,.tw-side .dots{display:none}.tw-side ol{display:flex;gap:2px}.tw-side button{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:6px 7px;width:44px;min-height:44px}.tw-side button em{font-size:12px}
+ .tw-legend,.tw-hint{display:none}
+ .tw-tip{padding:8px 12px;max-width:180px;white-space:normal}.tw-tip b{font-size:16px;white-space:nowrap}.tw-tip span{display:block;margin-top:3px;letter-spacing:.02em;text-transform:none}
+}
+@media (max-width:600px) and (max-height:640px) and (orientation:portrait){.tw-copy .eyebrow{display:none}.tw h1{margin-top:0}.tw .chips{gap:4px;margin-top:18px}.tw .chips .chip{min-height:30px;padding:5px 11px}.tw .tour-cta{margin-top:7px;padding:7px 12px}.tw .tc-thumb{display:none}}
+.tw-tip span:empty{display:none}
+#twSvg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.fl{transition:fill .5s,stroke .5s}.fl.on{transition-duration:.12s}
+.fl.wave{fill:rgba(255,210,140,.62);stroke:#ffeccd;stroke-width:1.4;transition-duration:.08s}
+/* v30: smallest phone on its side: the status goes under the text */
+@media (max-width:700px) and (max-height:500px) and (orientation:landscape){html:lang(uk) .ex .units button{grid-template-columns:46px minmax(0,1fr);row-gap:5px}html:lang(uk) .ex .units .st{grid-column:2;justify-self:start}}
+/* v29: longer Ukrainian statuses */
+@media (max-width:700px){html:lang(uk) .ex .units .st{letter-spacing:0;padding-left:8px;padding-right:8px}}
+@media (max-width:350px){html:lang(uk) .tw-legend{letter-spacing:0;gap:9px;padding:7px 10px;white-space:nowrap}html:lang(uk) .tw-legend span::before{margin-right:5px}html:lang(uk) .ex .units button{grid-template-columns:52px minmax(0,1fr) auto;gap:6px;padding-left:2px;padding-right:2px}html:lang(uk) .ex .units .st{font-size:10px}}
 /* v27: pause buttons, time left in the room */
 .playbtn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(11,13,16,.45);color:#fff;cursor:pointer;padding:0}.playbtn[hidden]{display:none}.playbtn svg{width:16px;height:16px;fill:currentColor}.playbtn .i-play,.playbtn.off .i-pause{display:none}.playbtn.off .i-play{display:block}
 #filmBtn{position:absolute;right:clamp(20px,6vw,96px);bottom:52px;z-index:2}@media (max-width:560px){#filmBtn{bottom:auto;top:92px}}
@@ -538,15 +577,15 @@ b,strong{font-weight:var(--medium)}@media (max-width:700px) and (max-height:340p
 header .lang{display:grid;place-items:center;min-width:44px;min-height:44px;margin:0 -8px 0 auto}header .lang+.btn{margin-left:0!important}
 header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compact):not(.menu-on) .lang{color:#fff}}header#hdr.menu-on .lang{visibility:hidden}
 .mmenu a.lang{font:400 17px/1.4 var(--sans);letter-spacing:.04em;padding:12px 0;margin-top:6px;transition-delay:.67s}
-@media (max-width:560px){header .lang{display:none}html:lang(uk) .bk-lg{display:none}}
-@media (max-width:1240px){html:lang(uk) header .bk-lg{display:none}}
+@media (max-width:560px){header .lang{display:none}html:lang(uk) .bk-n{display:none}}
+@media (max-width:1240px){html:lang(uk) header .bk-n{display:none}}
 @media (min-width:901px) and (max-width:1240px){nav.top{gap:20px}nav.top a{letter-spacing:.1em;white-space:nowrap}header .wrap>.btn{white-space:nowrap}}
 @media (min-width:901px) and (max-width:1000px){html:lang(uk) nav.top{gap:14px}html:lang(uk) nav.top a{letter-spacing:.02em}html:lang(uk) header .wrap{gap:14px}}
 @media (max-width:560px) and (orientation:portrait){.mmenu{padding-top:64px}html:lang(uk) .mmenu a:not(.lang){font-size:36px;line-height:1.2}}
 @media (max-width:560px) and (max-height:600px) and (orientation:portrait){.mmenu a:not(.lang),html:lang(uk) .mmenu a:not(.lang){font-size:32px;line-height:1.2}}
 </style>
 <link rel="stylesheet" href="still.css?v=2" media="(prefers-reduced-motion:reduce)">
-<noscript><link rel="stylesheet" href="still.css?v=2"><style>body.locked{overflow:auto}.tw-canvas{inset:0}.tw-canvas img{object-fit:cover;object-position:60% 50%}.pre,.tw-side,.tw-lead,.tw-legend,.tw-hint,.tour-cta,.menu-btn,.stack,#form,.hscroll .track{display:none}.reveal{opacity:1;transform:none}.step .bar i{width:var(--w)}.nojs{font-size:18px;max-width:640px}.cta .nojs{align-self:end}</style></noscript>
+<noscript><link rel="stylesheet" href="still.css?v=2"><style>body.locked{overflow:auto}.tw-canvas{inset:0}.tw-canvas img{object-fit:cover;object-position:60% 50%}.pre,.tw-side,.tw-lead,.tw-legend,.tw-hint,.tw .tour-cta,.menu-btn,.stack,#form,.hscroll .track{display:none}.reveal{opacity:1;transform:none}.step .bar i{width:var(--w)}.nojs{font-size:18px;max-width:640px}.cta .nojs{align-self:end}</style></noscript>
 </head>
 <body class="locked">
 
@@ -559,7 +598,7 @@ header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compac
       <a href="#idea">Concept</a><a href="#choose">Choose a home</a><a href="#life">Amenities</a><a href="#loc">Location</a><a href="#build">Progress</a>
     </nav>
     <a class="lang" hidden><span></span></a>
-    <a href="#visit" class="btn ghost" aria-label="Book a viewing"><span><span class="bk-lg">Book a </span>viewing</span></a>
+    <a href="#visit" class="btn ghost" aria-label="Book a viewing"><span><span class="bk-lg">Book a </span><span class="bk-n">viewing</span></span></a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span></button>
   </div>
 </header>
@@ -577,7 +616,7 @@ header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compac
   <div class="tw-ui tw-copy"><div class="wrap">
     <p class="eyebrow">Freehold apartments · Dubai Lagoon</p>
     <h1 class="serif"><span class="m"><span>The city nearby,</span></span><span class="m"><span><em>calm</em> at home</span></span></h1>
-    <p class="tw-lead"><b id="twCount">63</b> <span id="twWord">homes available in Tower A</span>, <span id="twArea">38 to 112&nbsp;m², from&nbsp;AED&nbsp;950,000&nbsp;(illustrative)</span>. <span class="nb">Tower A handover: Q4 2027.</span> Pick a floor to see plans.</p>
+    <p class="tw-lead"><b id="twCount">63</b> <span id="twWord">homes available in Tower A</span>, <span id="twArea">38 to 112&nbsp;m², from&nbsp;AED&nbsp;950,000&nbsp;(illustrative)</span>. <span class="nb">Tower A handover: Q4 2027.</span> <span class="pick">Pick a floor to see plans.</span></p>
     <div class="chips" id="twChips" role="group" aria-label="Filter by size"></div>
     <button class="tour-cta" data-tour="0"><span class="tc-thumb"><img src="img/real/great-thumb.webp?r=3" alt=""></span><span><small>Show apartment · 3 bed</small>Walk through the rooms <i aria-hidden="true">→</i></span></button>
   </div></div>
@@ -875,6 +914,6 @@ if(!RM)gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.hscroll
 </dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script defer src="maps.js?v=2"></script>
-<script defer src="explorer.js?v=44"></script>
+<script defer src="explorer.js?v=50"></script>
 </body>
 </html>
