@@ -836,7 +836,7 @@ window.__tour = {open:tourOpen, go:tourGo, TR_};
     const same = TEMPLATE.filter(x => x.type === type), nets = same.map(x => x.net), bal = same.map(x => +(x.W*1.5).toFixed(1));
     const rng = a => Math.min(...a) === Math.max(...a) ? `${Math.min(...a)}` : `${Math.min(...a)}–${Math.max(...a)}`;
     const [big, ...next] = L.rooms.slice().sort((a, b) => b[3]*b[4] - a[3]*a[4]), room = (r, c = '') => `<li${c}><span>${T(r[0])}</span><span>${N((r[3]*r[4]).toFixed(1))} ${M2}</span></li>`;
-    const sides = [...new Set(same.map(x => T(x.side === 'S' ? 'Lagoon & park' : 'City')))].reduce((a, b) => T('{0} or {1}', a, b));
+    const sides = [...new Set(same.map(x => T(x.side === 'S' ? 'Lagoon & park' : 'City')))].reduce((a, b) => T('{0} or {1}', a, b[0].toLowerCase() + b.slice(1)));
     const avail = FLOORS.reduce((n, f) => n + DATA[f].filter(u => u.type === type && u.st === 'a').length, 0);
     const show = t.k === '05';
     c.insertAdjacentHTML('beforeend', `<div class="txt"><div><p class="eyebrow">${T(LETTER[type])}</p><h3 class="serif">${T(NAME[type])}</h3><p class="from">${T('from {0} · illustrative price', aed(FROM[type]))}</p>

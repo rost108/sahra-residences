@@ -148,8 +148,8 @@ html.loading{overflow-anchor:none}
 .loc{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}
 .map{aspect-ratio:1/1;border-radius:28px;background:#e6dfd1;position:relative;overflow:hidden}
 .times{list-style:none}
-.times li{display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line);font-size:18px}
-.times li b{font:300 28px var(--head)}
+.times li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);font-size:18px}
+.times li b{font:300 clamp(19px,6.1vw,28px) var(--head);white-space:nowrap}
 
 /* progress */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
@@ -221,7 +221,7 @@ body.has-cur dialog,body.has-cur dialog button{cursor:auto}body.has-cur dialog b
 #filmV,.film-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .film-still{display:none}
 .film-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(0,0,0,.55),rgba(0,0,0,.1) 70%),linear-gradient(0deg,rgba(0,0,0,.55),transparent 45%)}
-.beat{position:absolute;left:clamp(20px,6vw,96px);bottom:clamp(70px,14vh,140px);max-width:min(640px,88vw);opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.beat{position:absolute;left:clamp(20px,6vw,96px);bottom:clamp(70px,14vh,140px);max-width:min(1100px,88vw);opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1);pointer-events:none}
 .beat.on{opacity:1;transform:none;pointer-events:auto}
 .beat .eyebrow{color:rgba(255,255,255,.75)}
 .beat h2{font-size:clamp(48px,7.4vw,116px);line-height:.95;margin-top:14px}
@@ -264,7 +264,7 @@ nav.top a{font:400 12px var(--sans);letter-spacing:.18em;text-transform:uppercas
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tw-side{position:absolute;right:clamp(12px,2vw,28px);top:54%;translate:0 -50%;width:200px;max-height:72vh;overflow:auto;padding:14px 8px 10px;border-radius:18px;background:rgba(18,20,28,.46);backdrop-filter:blur(16px);color:#fff;scrollbar-width:none}
 .tw-side .eyebrow{color:rgba(255,255,255,.75);padding:0 10px 8px;letter-spacing:.06em;white-space:nowrap;font-size:12px}
-.tw-side ol{list-style:none}
+.tw-side ol{list-style:none}.tw-key{display:none}
 .tw-side button{display:grid;grid-template-columns:26px 1fr 14px;gap:8px;align-items:center;width:100%;padding:4px 10px;border:0;background:none;color:inherit;border-radius:9px;cursor:pointer;font:var(--medium) 12px var(--sans)}
 .tw-side button b{font:400 17px/1 var(--head)}
 .tw-side button em{font-style:normal;opacity:.7;text-align:right}
@@ -527,6 +527,8 @@ dialog#dlg .seg label{margin:0;font-size:15px;letter-spacing:0;text-transform:no
 @media (prefers-reduced-motion:reduce){section{scroll-margin-top:70px}}
 @media (min-width:900px) and (max-width:1280px){#tourSteps span{display:none}#tourSteps button{padding:0 14px}}
 @media (min-width:901px) and (max-width:1024px) and (orientation:portrait){html header#hdr:not(.compact):not(.menu-on):not(.dark) :is(.logo,nav.top a,.btn,.lang){color:var(--ink)}html header#hdr:not(.compact):not(.menu-on):not(.dark) .btn{border-color:rgba(30,28,26,.4)}html header#hdr:not(.compact):not(.menu-on):not(.dark) .lang{color:var(--ink)!important}}
+/* phones: a first cell names the two numbers */
+@media (max-width:900px),(max-width:1024px) and (orientation:portrait),(max-width:1024px) and (max-height:480px){.tw-side{display:flex;align-items:stretch}.tw-side ol{flex:none}.tw-key{display:flex;flex:none;flex-direction:column;justify-content:center;gap:2px;padding:6px 8px 6px 6px;margin:0 2px 0 0;font:var(--medium) 12px/1.2 var(--sans);color:rgba(255,255,255,.8)}.tw-key b{font:inherit;line-height:17px}}
 /* v33: the tower stays, the camera climbs to its top floors, the night city appears over it. The script adds .go; without it (reduced motion, no JavaScript) the two pictures meet in a soft dusk */
 .rise{--bar:0px;--under:0px;--minh:620px;position:relative;background:#232a3b}
 @supports (height:100lvh){.rise{--bar:calc(100lvh - 100svh + var(--under))}}
@@ -617,7 +619,7 @@ header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compac
 @media (max-width:560px) and (max-height:600px) and (orientation:portrait){.mmenu a:not(.lang),html:lang(uk) .mmenu a:not(.lang){font-size:32px;line-height:1.2}}
 </style>
 <link rel="stylesheet" href="still.css?v=2" media="(prefers-reduced-motion:reduce)">
-<noscript><link rel="stylesheet" href="still.css?v=2"><style>body.locked{overflow:auto}.tw-canvas{inset:0}.tw-canvas img{object-fit:cover;object-position:60% 50%}.pre,.tw-side,.tw-lead,.tw-legend,.tw-hint,.tw .tour-cta,.menu-btn,.stack,#form,.hscroll .track{display:none}.reveal{opacity:1;transform:none}.step .bar i{width:var(--w)}.nojs{font-size:18px;max-width:640px}.cta .nojs{align-self:end}</style></noscript>
+<noscript><link rel="stylesheet" href="still.css?v=2"><style>body.locked{overflow:auto}.tw-canvas{inset:0}.tw-canvas img{object-fit:cover;object-position:60% 50%}.pre,.tw-side,.tw-lead,.tw-legend,.tw-hint,.tw .tour-cta,.menu-btn,.stack,#form,.hscroll .track{display:none}.reveal{opacity:1;transform:none}.step .bar i{width:var(--w)}.nojs{font-size:18px;max-width:640px}.plain{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin:0 0 28px}.plain img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px}.plain h3{margin:16px 0 4px;font:400 26px/1.2 var(--head)}.cta .nojs{align-self:end}</style></noscript>
 </head>
 <body class="locked">
 
@@ -654,7 +656,7 @@ header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compac
     <div class="chips" id="twChips" role="group" aria-label="Filter by size"></div>
     <button class="tour-cta" data-tour="0"><span class="tc-thumb"><img src="img/real/great-thumb.webp?r=3" alt=""></span><span><small>Show apartment · 3 bed</small>Walk through the rooms <i aria-hidden="true">→</i></span></button>
   </div></div>
-  <aside class="tw-ui tw-side" aria-label="Floors" data-lenis-prevent><p class="eyebrow">Floor · availability</p><ol id="twList"></ol></aside>
+  <aside class="tw-ui tw-side" aria-label="Floors" data-lenis-prevent><p class="eyebrow">Floor · availability</p><p class="tw-key" aria-hidden="true"><b>Floor</b><span>available</span></p><ol id="twList"></ol></aside>
   <div class="tw-ui tw-legend" aria-hidden="true"><span style="--c:var(--av)">Available</span><span style="--c:var(--rs)">Reserved</span><span style="--c:var(--sd)">Sold</span></div>
   <p class="tw-ui tw-hint" aria-hidden="true">Hover the tower · click a floor or a home</p>
   <div class="tw-tip" id="twTip" aria-hidden="true"></div>
@@ -702,7 +704,7 @@ header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compac
       <h2 class="serif">Four types of home</h2>
       <p>From a 38 m² studio to a 112 m² three-bedroom. Every home has floor-to-ceiling glass and its own balcony. Live availability below.</p>
     </div>
-    <noscript><p class="nojs">Studio 38&nbsp;m², from AED&nbsp;950,000; one bedroom 45&nbsp;m², from AED&nbsp;1,125,000; two bedrooms 68–76&nbsp;m², from AED&nbsp;1,700,000; three bedrooms 112&nbsp;m², from AED&nbsp;2,800,000. Prices are illustrative. Floor plans, the 3D view and availability need JavaScript.</p></noscript>
+    <noscript><ul class="plain"><li><img loading="lazy" src="img/real/type_06.webp?r=3" alt="Studio interior"><h3>Studio</h3><p>38&nbsp;m² · from AED&nbsp;950,000</p></li><li><img loading="lazy" src="img/real/type_02.webp?r=3" alt="One bedroom interior"><h3>One bedroom</h3><p>45&nbsp;m² · from AED&nbsp;1,125,000</p></li><li><img loading="lazy" src="img/real/type_07.webp?r=3" alt="Two bedrooms interior"><h3>Two bedrooms</h3><p>68–76&nbsp;m² · from AED&nbsp;1,700,000</p></li><li><img loading="lazy" src="img/real/great.webp?r=3" alt="Three bedrooms interior"><h3>Three bedrooms</h3><p>112&nbsp;m² · from AED&nbsp;2,800,000</p></li></ul><p class="nojs">Prices are illustrative. Floor plans, the 3D view and availability need JavaScript.</p></noscript>
     <div class="stack">
       <article class="card" data-k="06" data-img="type_06"><div class="shade"></div></article>
       <article class="card" data-k="02" data-img="type_02"><div class="shade"></div></article>
@@ -972,6 +974,6 @@ if(!RM)gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.hscroll
 </dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script defer src="maps.js?v=2"></script>
-<script defer src="explorer.js?v=57"></script>
+<script defer src="explorer.js?v=58"></script>
 </body>
 </html>
