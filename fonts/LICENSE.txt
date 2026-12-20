@@ -1,0 +1,4 @@
+e-Ukraine and e-Ukraine Head
+Designer: Dmytro Rastvortsev. Source: https://thedigital.gov.ua/fonts (Ministry of Digital Transformation of Ukraine)
+Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Changes: converted from OTF to WOFF2 and scaled down (Head to 74 %, text to 88 %). Letter shapes are not changed.

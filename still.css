@@ -1,0 +1,15 @@
+/* the page without scroll-driven motion: used for prefers-reduced-motion and, through <noscript>, without JavaScript */
+.film-stage{height:auto;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.film-still,.film-veil,.film-dim,.film-stage>.playbtn{display:none}
+.beat,.beat:last-of-type{max-width:none;min-height:60vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:clamp(28px,4vw,64px) clamp(20px,4vw,64px);pointer-events:auto;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.45) 45%,rgba(0,0,0,.1)),var(--shot) center/cover}
+.beat[data-a="0"]{--shot:url(seq/f_033.webp)}.beat[data-a=".26"]{--shot:url(img/real/a_park.webp)}.beat[data-a=".52"]{--shot:url(img/real/great.webp)}.beat[data-a=".78"]{--shot:url(img/real/terrace.webp)}
+.beat h2{font-size:clamp(40px,4.8vw,76px)}
+.hscroll .inner{height:auto;padding:clamp(80px,12vw,160px) 0}
+.hscroll .prog{display:none}
+.track{width:min(1240px,92vw);margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(3,1fr)}
+.tile{width:auto}
+.film{height:auto}
+.film-stage{position:relative}
+#filmV,.film-bar{display:none}
+.beat{position:relative;left:auto;bottom:auto;opacity:1;transform:none}
+@media (max-width:900px){.film-stage{grid-template-columns:1fr}.track{grid-template-columns:1fr 1fr;gap:12px}.tile .pic{height:clamp(130px,30vw,240px)}.tile .cap{display:block;padding:14px}.tile .cap span{display:block}}
