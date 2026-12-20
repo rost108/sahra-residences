@@ -342,6 +342,7 @@ const offY = n => { let y = 0; while(n && n !== TW.sec){ y += n.offsetTop; n = n
 const lying = () => innerWidth < 1025 && innerHeight < 481 && innerWidth > innerHeight;
 /* phone: the whole tower stands clear. Upright: under the words, to the right of the filters. On its side: at the right edge, under the header */
 function layoutPhone(){
+  { const side = $('.tw-side'); TW.sec.classList.toggle('tight', lying() && offY(side) + side.offsetHeight + 8 < 305); }   // under 305px the tour button needs room
   const lay = lying(), lead = $('.tw-lead'), W = TW.sec.clientWidth, side = $('.tw-side'), base = offY(side) - (lay ? 4 : 8);
   const top = lay ? 74 : offY(lead) + lead.offsetHeight + (innerWidth > 600 ? 60 : 30), col = Math.max(112, TW.chips.offsetWidth) + 24, ratio = TR[0]/TR[1], part = (TRR - TL)*ratio;
   const h = Math.max(1, Math.min((base - top)/(BASE - ROOF), lay ? 1e4 : (W - col - 14)/part)), w = h*ratio, y = base - BASE*h;
@@ -428,17 +429,17 @@ function fingerTip(f, title, text){
   const c = TW.canvas, x = c.offsetLeft + TL*c.offsetWidth - t.offsetWidth - 8, y = c.offsetTop + centroid(MAP.tower.floors[f])[1]*c.offsetHeight - t.offsetHeight/2;
   t.style.left = Math.max(8, x) + 'px'; t.style.top = Math.max(70, y) + 'px'; t.style.opacity = 1;
 }
-{ let t0 = null, hold = 0, slide = false;
-  const end = () => { clearTimeout(hold); t0 = null; slide = false; };
+{ let t0 = null, slide = false;   // swipe or slide is told by the time of the touch itself: a timer fires too early on a busy phone
+  const end = () => { t0 = null; slide = false; };
   const show = f => { if(f && f !== hoverF){ setHover(f); fingerTip(f); } };
   TW.svg.addEventListener('touchstart', e => {
     end(); calm(); if(e.touches.length > 1 || state.view !== 'tower') return;
     const p = e.touches[0], f = floorAt(p.clientX, p.clientY); if(!f) return;
-    t0 = {x:p.clientX, y:p.clientY, f}; show(f);
-    hold = setTimeout(() => { slide = !!t0; }, 170);
+    t0 = {x:p.clientX, y:p.clientY, f, t:e.timeStamp}; show(f);
   }, {passive:true});
   TW.svg.addEventListener('touchmove', e => {
     if(!t0) return; const p = e.touches[0];
+    if(!slide && e.timeStamp - t0.t >= 170) slide = true;   // still within 9 px after 170 ms: a held finger. A tremble before that decides nothing
     if(slide){ if(e.cancelable) e.preventDefault(); const f = floorAt(p.clientX, p.clientY); if(f){ t0.f = f; show(f); } return; }
     if(Math.hypot(p.clientX - t0.x, p.clientY - t0.y) > 9){ end(); setHover(null); towerTip(null); }   // a swipe: the page scrolls
   }, {passive:false});
@@ -456,19 +457,20 @@ function wave(then){
     waveT.push(setTimeout(() => p.classList.add('wave'), i*42), setTimeout(() => p.classList.remove('wave'), i*42 + 190)); });
   if(then) waveT.push(setTimeout(then, FLOORS.length*42 + 350));
 }
+addEventListener('sahra:rise', () => { if(state.view !== 'tower') return; waveStop(); setHover(null); towerTip(null); });
 function waveOpen(){
   const onHand = () => upright() || matchMedia('(pointer:coarse)').matches;
   if(!onHand()) return;
-  const tip = () => { if(touched || state.view !== 'tower') return; 
+  const tip = () => { if(touched || state.view !== 'tower' || window.__rise?.p > .05) return; 
     let f = 14, roomy = true;
-    if(upright()){ const c = TW.canvas, cta = $('.tour-cta'), low = offY(cta) + cta.offsetHeight, y = low + 34; roomy = offY($('.tw-side')) - low > 110;   // beside the tower, under the buttons
+    if(upright()){ const c = TW.canvas, cta = $('.tour-cta'), low = offY(cta) + cta.offsetHeight, y = low + Math.min(34, (offY($('.tw-side')) - low)/2); const room = offY($('.tw-side')) - low; if(room < 34) return; roomy = room > 110;   // beside the tower, under the buttons
       const gap = n => Math.abs(c.offsetTop + centroid(MAP.tower.floors[n])[1]*c.offsetHeight - y - (roomy ? 20 : 0)); f = FLOORS.reduce((a, n) => gap(n) < gap(a) ? n : a, 3); }
-    else if(lying()){ const c = TW.canvas, cta = $('.tour-cta'), y = offY(cta) + cta.offsetHeight/2; roomy = innerWidth > 780;   // in the row of the tour button, clear of the words
+    else { const c = TW.canvas, cta = $('.tour-cta'), y = offY(cta) + cta.offsetHeight/2; roomy = innerWidth > 780;   // in the row of the tour button, clear of the words
       const gap = n => Math.abs(c.offsetTop + centroid(MAP.tower.floors[n])[1]*c.offsetHeight - y); f = FLOORS.reduce((a, n) => gap(n) < gap(a) ? n : a, 3); }
     setHover(f); fingerTip(f, T('Tap a floor'), roomy ? T('or hold and slide along the tower') : ' ');
     waveT.push(setTimeout(() => { if(!touched){ setHover(null); towerTip(null); } }, 3200)); };
   let n = 0; const go = () => { if(touched || state.view !== 'tower' || n > 2) return;
-    if(document.hidden || TW.sec.getBoundingClientRect().bottom < innerHeight*.5){ waveNext = setTimeout(go, 2000); return; }
+    if(document.hidden || window.__rise?.p > .05 || TW.sec.getBoundingClientRect().bottom < innerHeight*.5){ waveNext = setTimeout(go, 2000); return; }
     wave(n++ ? null : tip); waveNext = setTimeout(go, 9000); };
   if(RM){ tip(); return; }
   const t = setInterval(() => { if(document.body.classList.contains('locked')) return; clearInterval(t); waveNext = setTimeout(go, 1100); }, 120);
@@ -505,8 +507,7 @@ function flyIn(f, instant){
   setHover(null); towerTip(null); floorImg(f);   // starts loading during the flight, ready on landing
   const g = G(); if(g) g.killTweensOf([TW.canvas, EX.root, ...$$('.tw-ui')]);
   if(instant || RM || !g){ openExplorer(true); return; }
-  const top = TW.sec.getBoundingClientRect().top;
-  if(Math.abs(top) > 4 && window.__lenis) window.__lenis.scrollTo(TW.sec, {immediate:true, force:true});
+  if(scrollY > 4 && window.__lenis){ window.__lenis.scrollTo(0, {immediate:true, force:true}); window.__rise?.update(true); }   // the hero is the top of the page
   const c = TW.canvas, [cx, cy] = centroid(MAP.tower.floors[f]);
   const px = c.offsetLeft + cx*c.offsetWidth, py = c.offsetTop + cy*c.offsetHeight;
   c.style.transformOrigin = `${cx*100}% ${cy*100}%`; G()?.set(c, {transformOrigin:`${cx*100}% ${cy*100}%`});
@@ -846,7 +847,7 @@ window.__tour = {open:tourOpen, go:tourGo, TR_};
   });
   window.ScrollTrigger?.refresh();   // cards were empty until now, so every position below them has moved
   document.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if(!b) return; e.preventDefault();
-    filter = b.dataset.pick; drawTower(); const l = window.__lenis; l ? l.scrollTo(TW.sec, {duration:1.4}) : TW.sec.scrollIntoView({behavior:'smooth'}); });
+    filter = b.dataset.pick; drawTower(); const l = window.__lenis; l ? l.scrollTo(0, {duration:1.4}) : scrollTo({top:0, behavior:'smooth'}); });
 })();
 /* №54: scroll anchoring back on once the page has its full height and the browser has restored the scroll position */
 (() => { const on = () => setTimeout(() => document.documentElement.classList.remove('loading'), 800);

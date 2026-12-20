@@ -104,7 +104,7 @@ document.addEventListener('click', e => {
   if(!e.target.closest?.('a.lang') || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault(); store(other);
   const all = [...document.querySelectorAll(SECT)], i = Math.max(0, all.findLastIndex(s => s.getBoundingClientRect().top <= 90)), r = all[i].getBoundingClientRect(), f = document.querySelector('#form');
-  try{ sessionStorage.setItem(KEEP, JSON.stringify({i, at:(90 - r.top) / r.height, top:scrollY < 10, filter:state.filter, form:f && {how:f.how.value, n:f.n.value, p:f.p.value, t:f.t.selectedIndex}})); }catch{}
+  try{ sessionStorage.setItem(KEEP, JSON.stringify({i, rise:window.__rise && scrollY < __rise.end ? scrollY / __rise.end : null, at:(90 - r.top) / r.height, top:scrollY < 10, filter:state.filter, form:f && {how:f.how.value, n:f.n.value, p:f.p.value, t:f.t.selectedIndex}})); }catch{}
   location.href = '?lang=' + other + location.hash;
 });
 function restore(){
@@ -113,7 +113,7 @@ function restore(){
   if(kept.top) return;
   let left = 8;   // heights settle while fonts and pictures arrive, so aim again until the page stays put or the visitor scrolls
   const stop = () => { left = 0; }; for(const t of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(t, stop, {once:true, passive:true});
-  const go = () => { if(left-- <= 0) return; setTimeout(go, 150); window.__lenis?.resize(); const s = document.querySelectorAll(SECT)[kept.i]; if(!s) return; const r = s.getBoundingClientRect(), y = Math.max(0, r.top + scrollY + kept.at * r.height - 90);
+  const go = () => { if(left-- <= 0) return; setTimeout(go, 150); window.__lenis?.resize(); const s = document.querySelectorAll(SECT)[kept.i]; if(!s) return; const r = s.getBoundingClientRect(), y = kept.rise != null && window.__rise ? kept.rise * __rise.end : Math.max(0, r.top + scrollY + kept.at * r.height - 90);
     window.__lenis ? __lenis.scrollTo(y, {immediate:true, force:true}) : scrollTo({top:y, behavior:'instant'}); };
   const run = () => setTimeout(() => { window.ScrollTrigger?.refresh(); go(); }, 60);
   document.readyState === 'complete' ? run() : addEventListener('load', run, {once:true});

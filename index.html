@@ -14,7 +14,7 @@
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Sahra Residences tower by the lagoon, Dubai">
 <meta name="twitter:card" content="summary_large_image">
-<script src="i18n.js?v=8"></script>
+<script src="i18n.js?v=9"></script>
 <style>
 /* v25: e-Ukraine by Dmytro Rastvortsev, CC BY 4.0, see fonts/LICENSE.txt */
 @font-face{font-family:"e-Ukraine";src:url(fonts/e-Ukraine-Light.woff2) format("woff2");font-weight:300;font-display:swap}
@@ -87,7 +87,7 @@ nav.top a:hover::after{transform:scaleX(1);transform-origin:left}
 /* marquee */
 .marquee{display:flex;overflow:hidden;border-block:1px solid var(--line);padding:22px 0;background:var(--bg)}
 .marquee .g{flex:none;min-width:100%;justify-content:space-around;display:flex;gap:56px;padding-right:56px;animation:mq 32s linear infinite;font:300 34px var(--head);white-space:nowrap}
-.marquee .g span::after{content:"✳";margin-left:56px;color:var(--clay);font-size:22px;vertical-align:middle}
+.marquee .g span::after{content:"\2733\FE0E";margin-left:56px;color:var(--clay);font-size:22px;vertical-align:middle}
 .marquee:hover .g{animation-play-state:paused}
 @keyframes mq{to{transform:translateX(-100%)}}
 
@@ -527,18 +527,49 @@ dialog#dlg .seg label{margin:0;font-size:15px;letter-spacing:0;text-transform:no
 @media (prefers-reduced-motion:reduce){section{scroll-margin-top:70px}}
 @media (min-width:900px) and (max-width:1280px){#tourSteps span{display:none}#tourSteps button{padding:0 14px}}
 @media (min-width:901px) and (max-width:1024px) and (orientation:portrait){html header#hdr:not(.compact):not(.menu-on):not(.dark) :is(.logo,nav.top a,.btn,.lang){color:var(--ink)}html header#hdr:not(.compact):not(.menu-on):not(.dark) .btn{border-color:rgba(30,28,26,.4)}html header#hdr:not(.compact):not(.menu-on):not(.dark) .lang{color:var(--ink)!important}}
+/* v33: the tower stays, the camera climbs to its top floors, the night city appears over it. The script adds .go; without it (reduced motion, no JavaScript) the two pictures meet in a soft dusk */
+.rise{--bar:0px;--under:0px;--minh:620px;position:relative;background:#232a3b}
+@supports (height:100lvh){.rise{--bar:calc(100lvh - 100svh + var(--under))}}
+.rise.go .tw-canvas::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:70%;background:linear-gradient(90deg,#046cb0 4%,#046bb0 12%,#046db0 19%,#046bb1 27%,#0668af 35%,#0464a8 42%,#0560a4 50%,#045d9f 58%,#055a9d 65%,#055595 73%,#05508e 81%,#044a88 88%,#034781 96%)}/* the same sky above the picture */
+.tw-night{position:absolute;inset:0;background:#0b0d10;opacity:0;pointer-events:none}
+.rise.go{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;height:calc(max(100vh,var(--minh)) + 70vh);height:calc(max(100lvh + var(--under),var(--minh)) + 70svh)}
+.rise.go>*{grid-area:1/1;position:sticky;top:0}
+.rise.go>.hero.tw{height:100vh;height:calc(100lvh + var(--under));scroll-margin-bottom:max(0px,calc(var(--minh) - 100vh));scroll-margin-bottom:max(0px,calc(var(--minh) - 100svh));top:min(0px,calc(100vh - var(--minh)));top:min(0px,calc(100svh - var(--minh)))}
+.rise.go>.film{height:100vh;height:calc(100lvh + var(--under));overflow:hidden;opacity:0}
+.rise.go .beat{bottom:calc(clamp(70px,14vh,140px) + var(--bar))}.rise.go .film-bar{bottom:calc(36px + var(--bar))}
+.rise.go .film .playbtn,.rise.go .film-bar{transition:opacity .4s}
+.rise.go .film:not(.there) :is(.playbtn,.film-bar){opacity:0}.rise.go .film:not(.there),.rise.go .film:not(.there) *{pointer-events:none!important}
+.hero.rising .tw-ui,.hero.rising .tw-ui *,.hero.rising #twSvg,.hero.rising #twSvg *{pointer-events:none!important}
+.rise:not(.go) .hero::after,.rise:not(.go) .film-stage::before{content:"";position:absolute;left:0;right:0;pointer-events:none}
+.rise:not(.go) .hero::after{bottom:0;height:26%;background:linear-gradient(rgba(11,13,16,0),rgba(11,13,16,.75) 70%,#0b0d10)}.rise:not(.go) .tw-ui{z-index:1}
+.rise:not(.go) .film-stage::before{top:0;height:min(220px,30vh);z-index:1;background:linear-gradient(#0b0d10,rgba(11,13,16,0))}
+@media (max-width:1024px) and (orientation:portrait){.rise{--minh:540px}.rise.go .tw-grad{right:-60vw;bottom:-60vh}.rise.go .tw-side{bottom:calc(10px + var(--bar))!important}}
+@media (max-width:1024px) and (max-height:480px) and (orientation:landscape){.rise{--minh:0px}.rise.go .tw-grad{right:-60vw;bottom:-60vh}.rise.go .tw-side{bottom:calc(8px + var(--bar))}}
+/* Safari 26 takes a sticky block at the bottom edge for a toolbar: it cuts the page off above its own bar and paints the strip under it one colour, on every section.
+   There the blocks are held in place by the scroll position instead, and reach 64px further, under the glass bar. Other browsers, older Safari included, keep sticky */
+@supports (-webkit-touch-callout:none) and (animation-timeline:scroll()){
+ .rise{--under:64px;--from:max(0px,calc(var(--minh) - 100svh));--end:calc(max(0px,var(--minh) - 100lvh - var(--under)) + 70svh)}
+ .rise.go>*{position:relative;top:0!important;animation:rise-pin linear both;animation-timeline:scroll(root);animation-range:0px var(--end)}
+ .rise.go>.hero.tw{--end2:calc(var(--end) - var(--from));animation-name:rise-pin2;animation-range:var(--from) var(--end)}
+}
+@keyframes rise-pin{to{transform:translateY(var(--end))}}@keyframes rise-pin2{to{transform:translateY(var(--end2))}}
+/* where the picture ends above the edge of the screen, its water goes on as a reflection */
+.tw-canvas.short::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:22%;transform:scaleY(-1);background:linear-gradient(0deg,rgba(35,42,59,0),#232a3b),url(img/tower.webp) 0 100%/100% 454.5%;transition:opacity 1s}body.locked .tw-canvas.short::after{opacity:0}
 /* v30: the words never catch a click meant for the tower */
 .tw-copy .wrap>*{pointer-events:none}.tw-copy .chips button,.tw-copy .wrap>.tour-cta{pointer-events:auto}
 @media (max-width:1024px) and (max-height:480px) and (orientation:landscape){
- .hero.tw{background:linear-gradient(#f6f2ee 60%,#232a3b 60%)}.tw-canvas.short{-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
- .tw-grad{background:linear-gradient(180deg,#f6f2ee var(--gt,0px),rgba(246,242,238,0) var(--gr,20%)),linear-gradient(90deg,#f6f2ee max(var(--gx,40%),46%),rgba(246,242,238,0) calc(var(--tl,60%) - 4px))}
+ .hero.tw{background:linear-gradient(#f6f2ee 60%,#232a3b 60%)}
+ .tw-grad{background:linear-gradient(180deg,#f6f2ee var(--gt,0px),rgba(246,242,238,0) var(--gr,20%)),linear-gradient(90deg,#f6f2ee max(var(--gx,40vw),46vw),rgba(246,242,238,0) calc(var(--tl,60%) - 4px))}
  .tw-tip{padding:7px 12px}.tw-tip b{font-size:16px}.tw-tip span{letter-spacing:.02em;text-transform:none}
  .tw-lead .pick{display:none}.tw .chips{max-width:calc(var(--tl,60%) - 34px)}
+ /* Safari on its side with its tab strip leaves about 280px */
+ .tw.tight .tw-lead .nb,.tw.tight .tour-cta small,.tw.tight .tc-thumb{display:none}.tw.tight .tour-cta{padding:8px 16px;margin-top:6px}
+ .tw-canvas.short::after{height:40%;background-size:100% 100%,100% 250%}
 }
 @media (max-width:700px) and (max-height:480px) and (orientation:landscape){.tw .chips{gap:4px}.tw .chips .chip{padding-left:8px;padding-right:8px;letter-spacing:.02em}}
 /* v30: upright phone: words on top, filters and the tour in a column on the left, the whole tower clear on the right. Sizes of the picture: layoutTower() */
 @media (max-width:1024px) and (orientation:portrait){
- .hero.tw{min-height:540px;background:linear-gradient(#f6f2ee 70%,#232a3b 70%)}.tw-canvas.short{-webkit-mask:linear-gradient(#000 90%,transparent);mask:linear-gradient(#000 90%,transparent)}
+ .hero.tw{min-height:540px;background:linear-gradient(#f6f2ee 70%,#232a3b 70%)}
  .tw-grad{background:linear-gradient(180deg,#f6f2ee var(--gt,30%),rgba(246,242,238,.9) max(var(--gt,30%),var(--gl,38%)),rgba(246,242,238,0) var(--gr,44%))}
  .tw-copy{top:84px}
  .tw h1{font-size:clamp(30px,9.6vw,44px);margin-top:8px;line-height:1}
@@ -554,6 +585,7 @@ dialog#dlg .seg label{margin:0;font-size:15px;letter-spacing:0;text-transform:no
 }
 @media (max-width:600px) and (max-height:640px) and (orientation:portrait){.tw-copy .eyebrow{display:none}.tw h1{margin-top:0}.tw .chips{gap:4px;margin-top:18px}.tw .chips .chip{min-height:30px;padding:5px 11px}.tw .tour-cta{margin-top:7px;padding:7px 12px}.tw .tc-thumb{display:none}}
 .tw-tip span:empty{display:none}
+@media (pointer:coarse) and (min-width:1025px),(pointer:coarse) and (min-width:901px) and (orientation:landscape) and (min-height:481px){.tw-tip:not(.ucard){max-width:210px;white-space:normal;padding:8px 12px}.tw-tip:not(.ucard) b{font-size:17px;white-space:nowrap}.tw-tip:not(.ucard) span{display:block;margin-top:3px;line-height:1.35;letter-spacing:.02em;text-transform:none}}
 #twSvg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .fl{transition:fill .5s,stroke .5s}.fl.on{transition-duration:.12s}
 .fl.wave{fill:rgba(255,210,140,.62);stroke:#ffeccd;stroke-width:1.4;transition-duration:.08s}
@@ -607,12 +639,14 @@ header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compac
 </nav>
 
 <main id="top">
+<div class="rise"><!-- from the tower up to the city: see "rise" in the script -->
 <section class="hero tw" id="choose" aria-label="Choose a floor">
   <div class="tw-canvas" id="twCanvas">
     <img src="img/tower.webp" srcset="img/tower-1200.webp 1200w, img/tower.webp 2400w" sizes="(max-width: 900px) 280vw, 100vw" alt="Sahra Residences, Tower A, at dusk on the lagoon" fetchpriority="high">
     <svg id="twSvg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-label="Floors of the tower"></svg>
   </div>
   <div class="tw-grad" aria-hidden="true"></div>
+  <div class="tw-night" aria-hidden="true"></div>
   <div class="tw-ui tw-copy"><div class="wrap">
     <p class="eyebrow">Freehold apartments · Dubai Lagoon</p>
     <h1 class="serif"><span class="m"><span>The city nearby,</span></span><span class="m"><span><em>calm</em> at home</span></span></h1>
@@ -640,6 +674,7 @@ header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compac
     <button class="playbtn" id="filmBtn" aria-label="Pause the film"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="i-play" d="M5 2.8v10.4L13 8z"/></svg></button>
   </div>
 </section>
+</div>
 
 <div class="marquee" aria-label="Highlights">
   <div class="g"><span>Lagoon park in 3 minutes</span><span>A balcony in every home</span><span>District cooling</span><span>Infinity pool</span></div>
@@ -775,6 +810,27 @@ const $ = (s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySele
 const tiles=[['Infinity pool','rooftop, 25 m','a_pool'],['Lagoon park','3 minutes on foot','a_park'],['Padel courts','shaded, floodlit','a_padel'],['Café &amp; bakery','ground floor','a_cafe'],['Co-working','for residents','a_work'],['Kids\' club','indoor, air-conditioned','a_kids']];
 $('#track').innerHTML=tiles.map(([t,s,id],i)=>`<article class="tile"><div class="pic"><img loading="lazy" src="img/real/${id}.webp?r=3" alt="${t}"><span class="no">0${i+1}</span></div><div class="cap"><b>${t}</b><span>${s}</span></div></article>`).join('');
 
+// rise: the hero is pinned while the camera climbs to the top floors; the film comes up over it and starts once it fills the screen. Scrolling back plays the same in reverse
+if(!RM&&CSS.supports('scale','1')){const R=$('.rise'),H=$('#choose'),F=$('#film'),C=$('#twCanvas'),G=$('.tw-grad'),N=$('.tw-night'),S=$('.film-stage'),ui=$$('.tw-ui',H),tip=$('#twTip');R.classList.add('go');
+let from=0,end=1,p=-1,there=false;
+const ease=(a,b)=>{const k=Math.min(1,Math.max(0,(p-a)/(b-a)));return k*k*(3-2*k)};
+const measure=()=>{from=parseFloat(getComputedStyle(H).scrollMarginBottom)||0;end=Math.max(from+1,R.offsetHeight-F.offsetHeight);update(true)};
+function update(force){const q=Math.min(1,Math.max(0,(scrollY-from)/(end-from)));if(q===p&&!force&&(q===0||q===1))return;p=q;
+  if(p===0){for(const x of [C,G])x.style.translate=x.style.scale='';C.style.transformOrigin='';G.style.opacity=N.style.opacity='';ui.forEach(x=>x.style.opacity='')}
+  else{const x=C.offsetLeft,y=C.offsetTop,w=C.offsetWidth,ht=C.offsetHeight,W=H.clientWidth,V=innerHeight,u=.64,v=.25,low=x>1,z=ease(0,low?.6:.88),to=Math.max(1.5,.4*V/(v*ht)),s=1+(to-1)*z;
+    const tx=(Math.max(W/2,W+4-(1-u)*w*to)-x-u*w)*z-u*w*(s-1),ty=(.4*V+from-y-v*ht)*z-v*ht*(s-1);   // the 22nd floor travels to the middle of the screen
+    C.style.transformOrigin='0 0';C.style.translate=tx.toFixed(1)+'px '+ty.toFixed(1)+'px';C.style.scale=s.toFixed(4);
+    const paper=x>1||y>1;G.style.translate=paper?(x>1?tx.toFixed(1):0)+'px '+ty.toFixed(1)+'px':'';G.style.opacity=1-(low?ease(.34,.5):ease(paper?.06:0,.42));   // phones: the paper leaves together with the edge of the picture
+    N.style.opacity=ease(.22,.75)*.72;const a=1-ease(0,.28);ui.forEach(n=>n.style.opacity=a);if(tip&&p>.02)tip.style.opacity=0}
+  if(p>.1!==H.classList.contains('rising')){H.classList.toggle('rising',p>.1);if(p>.1)dispatchEvent(new Event('sahra:rise'))}F.style.opacity=ease(.42,.92);S.style.scale=p<1?(1.08-.08*ease(.42,1)).toFixed(4):'';
+  const now=p>=.97;if(now!==there){there=now;F.classList.toggle('there',now)}if(p<.4)window.__film?.rewind();window.__film?.sync()}
+window.__rise={get p(){return p},get there(){return there},get end(){return end},update,at:t=>t===H||t.id==='top'?0:t===F?end:null};
+measure();new ResizeObserver(measure).observe(R);addEventListener('resize',measure);gsap.ticker.add(()=>update());
+const jump=y=>{lenis?lenis.scrollTo(y,{immediate:true,force:true}):scrollTo(0,y);update(true)};   // keyboard: focus never lands on something invisible
+H.addEventListener('focusin',()=>{if(p>.1)jump(0)});F.addEventListener('focusin',()=>{if(!there&&scrollY<end)jump(end)});
+if(location.hash==='#film')addEventListener('load',()=>setTimeout(()=>jump(end),1500));
+}
+
 // film: a 16-second flight with a slow push-in; it plays by itself while on screen, holds the last text for 3 s and starts again
 {const sec=$('#film'),v=$('#filmV'),beats=$$('.beat',sec),bar=$('.film-bar',sec),dim=$('.film-dim',sec),btn=$('#filmBtn');
 if(RM){btn.hidden=true}else{
@@ -782,20 +838,22 @@ const RUN=16,HOLD=3,FADE=.6;let t=0,then=0,seen=false,on=true,need=true,raf=0,ag
 const load=()=>{if(!v.src)v.src=innerWidth<900?'img/film-m.mp4':'img/film.mp4'};
 const mark=o=>{on=o;btn.classList.toggle('off',!o);btn.setAttribute('aria-label',T(o?'Pause the film':'Play the film'))};
 // the visitor is about to press the button in the last frame: wait for them
+const here=()=>!window.__rise||__rise.there;let ratio=0;
 const held=()=>!!sec.querySelector('.beat.on .btn:hover,.beat.on .btn:focus-visible');
 // a phone in power-saving mode may refuse to start a video: then the button shows "play"
 const play=()=>{if(v.error||!v.paused||v.ended)return;v.play().catch(x=>{if(x.name==='NotAllowedError')mark(false)})};
 const paint=()=>{need=false;const p=Math.min(1,t/RUN);v.style.transform='scale('+(1+Math.min(1,t/(RUN+HOLD))*.32).toFixed(4)+')';
   dim.style.opacity=Math.min(1,Math.max(again?1-t/FADE:0,1-(RUN+HOLD-t)/FADE,0));
-  beats.forEach(b=>b.classList.toggle('on',p>=+b.dataset.a&&p<+b.dataset.b));bar.style.setProperty('--p',p)};
+  beats.forEach(b=>b.classList.toggle('on',here()&&p>=+b.dataset.a&&p<+b.dataset.b));bar.style.setProperty('--p',p)};
 const draw=now=>{raf=0;const dt=Math.min(.1,Math.max(0,(now-then)/1000));then=now;const run=seen&&on&&!document.hidden&&!held();
   if(run){const film=!v.error&&!v.ended;if(film){play();t=v.currentTime}else{t=Math.max(t,v.error?0:RUN-.05)+dt;if(t>=RUN+HOLD){t=0;again=true;if(!v.error)v.currentTime=0}}}else if(!v.paused)v.pause();
   if(run||need)paint();if(seen)raf=requestAnimationFrame(draw)};
 const go=()=>{if(!raf){then=performance.now();raf=requestAnimationFrame(draw)}};go();
-new IntersectionObserver(es=>{const r=es.at(-1);if(r.intersectionRatio>=.02)load();seen=r.intersectionRatio>=.35;if(seen)go();else v.pause()},{threshold:[0,.02,.35,.6]}).observe(sec);
+const sync=()=>{if(ratio>=.02&&(!window.__rise||__rise.p>.04))load();const was=seen;seen=ratio>=.35&&here();if(seen)go();else{v.pause();if(was){need=true;go()}}};
+new IntersectionObserver(es=>{ratio=es.at(-1).intersectionRatio;sync()},{threshold:[0,.02,.35,.6]}).observe(sec);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)v.pause()});
 btn.onclick=()=>{mark(!on);if(on)play()};
-window.__film={get t(){return t},get on(){return on},v};}}
+window.__film={get t(){return t},get on(){return on},v,sync,rewind(){if(t){t=0;again=false;if(v.src)v.currentTime=0;need=true;go()}}};}}
 
 // mobile menu (circle from button)
 const mb=$('.menu-btn'), mm=$('#mmenu');
@@ -836,7 +894,7 @@ if(!RM && matchMedia('(hover:hover) and (pointer:fine)').matches){
     b.addEventListener('pointerleave',()=>gsap.to(b,{x:0,y:0,duration:.8,ease:'elastic.out(1,.4)'}))});
 }
 if(!RM && window.Lenis){lenis=window.__lenis=new Lenis({lerp:.1});lenis.on('scroll',e=>{ScrollTrigger.update();onScroll(e.scroll)});gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);lenis.stop();
-  $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();const go=()=>lenis.scrollTo(t,{offset:-70});if(mm.classList.contains('open')){setMenu(false);setTimeout(go,650)}else go()}));
+  $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();const go=()=>{const y=window.__rise?.at(t);y==null?lenis.scrollTo(t,{offset:-70}):lenis.scrollTo(y)};if(mm.classList.contains('open')){setMenu(false);setTimeout(go,650)}else go()}));
 } else { addEventListener('scroll',()=>onScroll(scrollY)); $$('#mmenu a').forEach(a=>a.addEventListener('click',()=>setMenu(false))) }
 
 // preloader
@@ -914,6 +972,6 @@ if(!RM)gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.hscroll
 </dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script defer src="maps.js?v=2"></script>
-<script defer src="explorer.js?v=50"></script>
+<script defer src="explorer.js?v=57"></script>
 </body>
 </html>
