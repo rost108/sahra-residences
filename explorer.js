@@ -66,10 +66,10 @@ const TEMPLATE = [
  {k:'07',side:'S',x:26,W:10,type:'2 bed',lay:'L10',mir:true, net:76}];
 const FLOORS = Array.from({length:22},(_,i)=>i+3);           // residential floors 3-24
 const rng = s => () => (s = (s*16807) % 2147483647) / 2147483647;
-const DATA = {};
+const DATA = {}, LIVE = window.SAHRA_LIVE;   // LIVE is written into the page by the server (statuses, prices, sending); without it the page is a concept on its own data
 const r = rng(6756); r(); r(); r();   // one sequence for the whole tower: a seed per floor made columns repeat (.01 sold on every floor)
 for (const f of FLOORS){
-  DATA[f] = TEMPLATE.map(t=>{ const x=r(), sold = .18 + f*.012; return {...t, id:`${f}.${t.k}`, floor:f, st: x<sold?'s':x<sold+.16?'r':'a', view: t.side==='S'?'Lagoon & park':'City', balc:+(t.W*1.5).toFixed(1)}; }); }
+  DATA[f] = TEMPLATE.map(t=>{ const x=r(), sold = .18 + f*.012; return {...t, id:`${f}.${t.k}`, floor:f, st: LIVE?.units[`${f}.${t.k}`] ?? (x<sold?'s':x<sold+.16?'r':'a'), view: t.side==='S'?'Lagoon & park':'City', balc:+(t.W*1.5).toFixed(1)}; }); }
 let filter = window.SAHRA_I18N.state.filter;
 const LANGLINK = '<a class="lang" hidden><span></span></a>';
 const match = u => filter==='all' || u.type===filter;
@@ -338,10 +338,12 @@ const TW = {sec:$('#choose'), canvas:$('#twCanvas'), svg:$('#twSvg'), tip:$('#tw
 const TR = MAP.tower.res;
 const upright = () => innerWidth <= 1024 && innerHeight > innerWidth;
 const ROOF = .125, BASE = .819, TL = .5389, TRR = .7415;   // the tower inside the picture
+const offX = n => { let x = 0; while(n && n !== TW.sec){ x += n.offsetLeft; n = n.offsetParent; } return x; };
 const offY = n => { let y = 0; while(n && n !== TW.sec){ y += n.offsetTop; n = n.offsetParent; } return y; };
 const lying = () => innerWidth < 1025 && innerHeight < 481 && innerWidth > innerHeight;
 /* phone: the whole tower stands clear. Upright: under the words, to the right of the filters. On its side: at the right edge, under the header */
 function layoutPhone(){
+  if(!(window.__rise?.p > 0)){ const go = $('.rise').classList.contains('go'); if(lying() && go) TW.sec.style.setProperty('--bar', TW.sec.clientHeight - innerHeight + 'px'); else TW.sec.style.removeProperty('--bar'); }   // Safari may have hidden its own bars
   { const side = $('.tw-side'); TW.sec.classList.toggle('tight', lying() && offY(side) + side.offsetHeight + 8 < 305); }   // under 305px the tour button needs room
   const lay = lying(), lead = $('.tw-lead'), W = TW.sec.clientWidth, side = $('.tw-side'), base = offY(side) - (lay ? 4 : 8);
   const top = lay ? 74 : offY(lead) + lead.offsetHeight + (innerWidth > 600 ? 60 : 30), col = Math.max(112, TW.chips.offsetWidth) + 24, ratio = TR[0]/TR[1], part = (TRR - TL)*ratio;
@@ -349,9 +351,10 @@ function layoutPhone(){
   const l = lay ? W - 22 - TRR*w : (col + W)/2 - (TL + TRR)/2*w;
   Object.assign(TW.canvas.style, {width:w + 'px', height:h + 'px', left:l + 'px', top:y + 'px'});
   TW.canvas.classList.toggle('short', y + h < TW.sec.clientHeight - 1);
-  for(const [k, v] of [['--gt', Math.max(0, y + 2)], ['--gr', y + ROOF*h], ['--gl', offY(lead) + lead.offsetHeight], ['--gx', Math.max(0, l + 2)], ['--tl', l + TL*w]]) TW.sec.style.setProperty(k, v + 'px');
+  const under = offY(lead) + lead.offsetHeight, gt = $('.rise').classList.contains('go') ? Math.min(y + 2, under - 4) : y + 2;
+  for(const [k, v] of [['--gt', Math.max(0, gt)], ['--gr', y + ROOF*h], ['--gl', Math.max(gt + 10, under)], ['--gx', Math.max(0, l + 2)], ['--tl', l + TL*w]]) TW.sec.style.setProperty(k, v + 'px');
 }
-const layoutTower = () => { if(upright() || lying()) return layoutPhone(); TW.canvas.classList.remove('short'); cover(TW.canvas, TR[0], TR[1], TW.sec, innerWidth < 900 ? .66 : .5); };
+const layoutTower = () => { if(upright() || lying()) layoutPhone(); else { TW.canvas.classList.remove('short'); cover(TW.canvas, TR[0], TR[1], TW.sec, innerWidth < 900 ? .66 : .5); } layoutPick(); };
 let hoverF = null;
 function setHover(f){
   hoverF = f;
@@ -367,6 +370,11 @@ function towerTip(f, e){
 }
 /* illustrative "from" price of each type: the only table. The question "How much…" and <noscript> in index.html repeat it as text */
 const FROM = {'Studio':950000, '1 bed':1125000, '2 bed':1700000, '3 bed':2800000};
+if(LIVE){   // prices written in the page's own text follow the base
+  const was = {...FROM}; Object.assign(FROM, LIVE.from);
+  const w = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT), sp = s => s.replaceAll(',', '\u00a0'), en = n => n.toLocaleString('en-US');
+  while(w.nextNode()) if(/\d{3}/.test(w.currentNode.data)) w.currentNode.data = w.currentNode.data.replace(/\d{1,3}(?:[,\u00a0]\d{3})+/g, m => { const t = Object.keys(was).find(k => en(was[k]) === m || sp(en(was[k])) === m); return !t ? m : m.includes(',') ? en(FROM[t]) : sp(en(FROM[t])); });
+}
 const aed = n => EN ? `AED\u00a0${n.toLocaleString('en-US')}` : `${n.toLocaleString('en-US').replaceAll(',', '\u00a0')}\u00a0AED`;
 /* "Interested in" of the viewing form follows the last thing done: a size filter, an available apartment opened, the tour. A choice made in the list itself stays */
 function interest(v){ const t = $('#t'); if(!t.dataset.own) t.value = v; }
@@ -377,7 +385,7 @@ function interestUnit(u){
   if(!o){ o = new Option(v); o.dataset.unit = ''; const keep = t.value; t.prepend(o); t.value = keep; }
   o.value = v; o.textContent = T('Apartment {0} · {1}', u.id, T(u.type)); interest(v);
 }
-function drawTower(){ window.SAHRA_I18N.state.filter = filter;
+function drawTower(){ window.SAHRA_I18N.state.filter = filter; PICK.card.hidden = PICK.say.hidden = true;
   TW.svg.innerHTML = '';
   for(const f of FLOORS){
     const n = avail(f).length;
@@ -409,17 +417,39 @@ function drawTower(){ window.SAHRA_I18N.state.filter = filter;
   $('#twCount').textContent = tot;
   if(LANG === 'uk') $('#twWord').textContent = `${tot % 10 === 1 && tot % 100 !== 11 ? 'вільна квартира' : tot % 10 > 1 && tot % 10 < 5 && (tot % 100 < 12 || tot % 100 > 14) ? 'вільні квартири' : 'вільних квартир'} у вежі A`;
   const free = FLOORS.flatMap(f => avail(f)), ar = free.map(u => u.net), lo = Math.floor(Math.min(...ar)), hi = Math.ceil(Math.max(...ar));
-  $('#twArea').textContent = !ar.length ? '' : T('{0}{1}, from {2} (illustrative)', lo === hi ? '' : T('{0} to ', lo), `${hi}\u00a0${M2}`, aed(Math.min(...free.map(u => FROM[u.type])))).replace(/(from|від|AED) (?=AED|\d|\()/g, '$1\u00a0');
+  $('#twArea').textContent = !ar.length ? T('all are reserved or sold') : T('{0}{1}, from {2} (illustrative)', lo === hi ? '' : T('{0} to ', lo), `${hi}\u00a0${M2}`, aed(Math.min(...free.map(u => FROM[u.type])))).replace(/(from|від|AED) (?=AED|\d|\()/g, '$1\u00a0');
 }
 
-/* ---- fingers on the tower: a tap opens the floor, a held finger slides along it, a swipe scrolls the page ---- */
-function floorAt(x, y){
-  const b = TW.canvas.getBoundingClientRect(), px = (x - b.left)/b.width, py = (y - b.top)/b.height, pad = 26/b.width;
-  if(px < TL - pad || px > TRR + pad) return null;
+/* ---- the chosen floor: a card over the bar of floors. Drawing a finger only chooses, the button opens ---- */
+const PICK = {card:$('#twPick'), say:$('#twSay'), f:14};
+function layoutPick(){
+  const narrow = upright() || lying(), on = narrow || matchMedia('(pointer:coarse)').matches; TW.sec.classList.toggle('hand', on); if(!on) return;
+  const c = TW.canvas, side = $('.tw-side'), at = narrow ? [offX(side), offY(side), side.offsetWidth, side.offsetHeight]
+    : [c.offsetLeft + (TL + TRR)/2*c.offsetWidth - 160, TW.sec.clientHeight - 74, 320, 60];   // a tablet on its side keeps its list of floors at the right
+  for(const n of [PICK.card, PICK.say]) ['left', 'top', 'width', 'height'].forEach((k, i) => n.style[k] = at[i] + 'px');
+}
+function barTo(f){ const s = $('.tw-side'), b = TW.list.querySelector(`[data-f="${f}"]`); if(!b) return; const a = s.getBoundingClientRect(), q = b.getBoundingClientRect();
+  s.scrollLeft += q.left + q.width/2 - a.left - a.width/2; s.scrollTop += q.top + q.height/2 - a.top - a.height/2; }
+function pick(f){
+  const c = PICK.card, n = avail(f).length; PICK.f = f; towerTip(null); barTo(f);
+  c.querySelector('b').textContent = T('Floor {0}', f); c.querySelector('p span').textContent = n ? T('{0} {1} available', n, plural(n)) : filter === 'all' ? T('Fully reserved') : T('No {0} homes available', T(filter));
+  c.querySelector('.open span').textContent = T('Open'); c.querySelector('.x').setAttribute('aria-label', T('Back to the list of floors')); c.hidden = false;
+}
+function unpick(){ if(PICK.card.hidden) return; PICK.card.hidden = true; setHover(null); }
+PICK.card.querySelector('.open').onclick = () => flyIn(PICK.f);
+const shut = () => { const f = PICK.f; unpick(); TW.list.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true}); setHover(null); };
+PICK.card.querySelector('.x').onclick = shut;
+PICK.card.addEventListener('keydown', e => { if(e.key === 'Escape') shut(); });
+PICK.say.onclick = () => { calm(); setHover(null); };
+
+/* ---- fingers on the tower: a tap opens the floor, a finger drawn along it chooses one at once, a quick flick up scrolls on ---- */
+function floorAt(x, y, held){   // held: the finger is already choosing and may leave the tower
+  const b = TW.canvas.getBoundingClientRect(), px = (x - b.left)/b.width, py = (y - b.top)/b.height, pad = 14/b.width;
+  if(!held && (px < TL - pad || px > TRR + pad)) return null;
   const q = Math.min(TRR, Math.max(TL, px)), F = MAP.tower.floors;
   const at = (a, m, z) => q <= m[0] ? a[1] + (m[1] - a[1])*(q - a[0])/(m[0] - a[0]) : m[1] + (z[1] - m[1])*(q - m[0])/(z[0] - m[0]);
   const top = f => at(F[f][0], F[f][1], F[f][2]), low = f => at(F[f][5], F[f][4], F[f][3]);
-  if(py < top(24) - .05 || py > low(3) + .03) return null;
+  if(!held && (py < top(24) - .05 || py > low(3) + .03)) return null;
   const gap = f => Math.abs(py - (top(f) + low(f))/2);   // the bands overlap at the corner of the house: the nearest middle wins
   return FLOORS.reduce((a, f) => gap(f) < gap(a) ? f : a, FLOORS[0]);
 }
@@ -429,46 +459,54 @@ function fingerTip(f, title, text){
   const c = TW.canvas, x = c.offsetLeft + TL*c.offsetWidth - t.offsetWidth - 8, y = c.offsetTop + centroid(MAP.tower.floors[f])[1]*c.offsetHeight - t.offsetHeight/2;
   t.style.left = Math.max(8, x) + 'px'; t.style.top = Math.max(70, y) + 'px'; t.style.opacity = 1;
 }
-{ let t0 = null, slide = false;   // swipe or slide is told by the time of the touch itself: a timer fires too early on a busy phone
-  const end = () => { t0 = null; slide = false; };
-  const show = f => { if(f && f !== hoverF){ setHover(f); fingerTip(f); } };
+{ let t0 = null;
+  const mine = e => [...e.changedTouches].find(p => t0 && p.identifier === t0.id);
+  const still = e => { if(t0 && e.cancelable) e.preventDefault(); };   // while a floor is being chosen no finger scrolls the page
+  const drop = () => { t0 = null; removeEventListener('touchmove', still); };
+  const show = f => { if(f !== hoverF){ setHover(f); fingerTip(f); barTo(f); } };
   TW.svg.addEventListener('touchstart', e => {
-    end(); calm(); if(e.touches.length > 1 || state.view !== 'tower') return;
-    const p = e.touches[0], f = floorAt(p.clientX, p.clientY); if(!f) return;
-    t0 = {x:p.clientX, y:p.clientY, f, t:e.timeStamp}; show(f);
+    if(t0) return; calm(); unpick(); if(e.touches.length > 1 || state.view !== 'tower') return;
+    const p = e.changedTouches[0], f = floorAt(p.clientX, p.clientY); if(!f) return;
+    t0 = {id:p.identifier, x:p.clientX, y:p.clientY, f, t:e.timeStamp, way:[[e.timeStamp, p.clientY]], moved:false}; addEventListener('touchmove', still, {passive:false}); show(f);
   }, {passive:true});
   TW.svg.addEventListener('touchmove', e => {
-    if(!t0) return; const p = e.touches[0];
-    if(!slide && e.timeStamp - t0.t >= 170) slide = true;   // still within 9 px after 170 ms: a held finger. A tremble before that decides nothing
-    if(slide){ if(e.cancelable) e.preventDefault(); const f = floorAt(p.clientX, p.clientY); if(f){ t0.f = f; show(f); } return; }
-    if(Math.hypot(p.clientX - t0.x, p.clientY - t0.y) > 9){ end(); setHover(null); towerTip(null); }   // a swipe: the page scrolls
+    const p = mine(e); if(!p) return; if(e.cancelable) e.preventDefault();
+    if(!t0.moved && Math.hypot(p.clientX - t0.x, p.clientY - t0.y) > 9) t0.moved = true;   // a tremble is still a tap
+    t0.way.push([e.timeStamp, p.clientY]); if(t0.moved) show(t0.f = floorAt(p.clientX, p.clientY, true));
   }, {passive:false});
-  TW.svg.addEventListener('touchend', e => { if(!t0) return; if(e.cancelable) e.preventDefault(); const f = t0.f; end(); flyIn(f); }, {passive:false});
-  TW.svg.addEventListener('touchcancel', () => { end(); setHover(null); towerTip(null); });
+  TW.svg.addEventListener('touchend', e => {
+    const p = mine(e); if(!p) return; if(e.cancelable) e.preventDefault(); const t = t0, dt = e.timeStamp - t.t, dy = t.y - p.clientY; drop();
+    if(!t.moved) return flyIn(t.f);
+    const from = t.way.filter(w => e.timeStamp - w[0] <= 80)[0], speed = from ? (from[1] - p.clientY)/Math.max(16, e.timeStamp - from[0]) : 0;   // px per ms over the last 80 ms
+    if(dt < 500 && dy > 60 && speed > .35){   // let go at full speed: a swipe. Whoever chooses slows down first
+      setHover(null); towerTip(null); const to = window.__rise ? window.__rise.end : $('#film').getBoundingClientRect().top + scrollY, l = window.__lenis;
+      setTimeout(() => l ? l.scrollTo(to, {duration:1.1}) : scrollTo({top:to, behavior:RM ? 'auto' : 'smooth'}));   // after this event: Lenis drops its movement on touchend
+      return; }
+    pick(t.f);
+  }, {passive:false});
+  TW.svg.addEventListener('touchcancel', e => { if(!mine(e)) return; const t = t0; drop(); if(t.moved) pick(t.f); else { setHover(null); towerTip(null); } });
   TW.svg.addEventListener('contextmenu', e => { if(matchMedia('(pointer:coarse)').matches) e.preventDefault(); });
 }
 /* a wave of light climbs the tower: at the opening, after a filter is chosen, and twice more until somebody touches it */
 let waveT = [], waveNext = 0, touched = false;
 function waveStop(){ waveT.forEach(clearTimeout); waveT = []; TW.svg.querySelectorAll('.wave').forEach(p => p.classList.remove('wave')); }
-function calm(){ touched = true; clearTimeout(waveNext); waveStop(); }
+function calm(){ touched = true; PICK.say.hidden = true; clearTimeout(waveNext); waveStop(); }
 function wave(then){
   waveStop(); if(RM || state.view !== 'tower') return;
   FLOORS.forEach((f, i) => { if(!avail(f).length) return; const p = TW.svg.querySelector(`.fl[data-f="${f}"]`);
     waveT.push(setTimeout(() => p.classList.add('wave'), i*42), setTimeout(() => p.classList.remove('wave'), i*42 + 190)); });
   if(then) waveT.push(setTimeout(then, FLOORS.length*42 + 350));
 }
-addEventListener('sahra:rise', () => { if(state.view !== 'tower') return; waveStop(); setHover(null); towerTip(null); });
+addEventListener('sahra:rest', () => { if(lying()) layoutTower(); });
+addEventListener('sahra:rise', () => { if(state.view !== 'tower') return; waveStop(); PICK.card.hidden = PICK.say.hidden = true; setHover(null); towerTip(null); });
 function waveOpen(){
   const onHand = () => upright() || matchMedia('(pointer:coarse)').matches;
   if(!onHand()) return;
   const tip = () => { if(touched || state.view !== 'tower' || window.__rise?.p > .05) return; 
-    let f = 14, roomy = true;
-    if(upright()){ const c = TW.canvas, cta = $('.tour-cta'), low = offY(cta) + cta.offsetHeight, y = low + Math.min(34, (offY($('.tw-side')) - low)/2); const room = offY($('.tw-side')) - low; if(room < 34) return; roomy = room > 110;   // beside the tower, under the buttons
-      const gap = n => Math.abs(c.offsetTop + centroid(MAP.tower.floors[n])[1]*c.offsetHeight - y - (roomy ? 20 : 0)); f = FLOORS.reduce((a, n) => gap(n) < gap(a) ? n : a, 3); }
-    else { const c = TW.canvas, cta = $('.tour-cta'), y = offY(cta) + cta.offsetHeight/2; roomy = innerWidth > 780;   // in the row of the tour button, clear of the words
-      const gap = n => Math.abs(c.offsetTop + centroid(MAP.tower.floors[n])[1]*c.offsetHeight - y); f = FLOORS.reduce((a, n) => gap(n) < gap(a) ? n : a, 3); }
-    setHover(f); fingerTip(f, T('Tap a floor'), roomy ? T('or hold and slide along the tower') : ' ');
-    waveT.push(setTimeout(() => { if(!touched){ setHover(null); towerTip(null); } }, 3200)); };
+    const s = PICK.say; s.querySelector('b').textContent = T('Slide a finger along the tower'); s.querySelector('span').textContent = T('or tap a floor'); s.hidden = false;
+    const path = RM ? [14] : [14,15,16,17,18,19,19,18,17,16,15,14,13,12,11,10,10,11,12,13,14];   // the light shows the gesture: up, down and back
+    path.forEach((f, i) => waveT.push(setTimeout(() => setHover(f), i*95)));
+    waveT.push(setTimeout(() => { s.hidden = true; if(!touched) setHover(null); }, 4200)); };
   let n = 0; const go = () => { if(touched || state.view !== 'tower' || n > 2) return;
     if(document.hidden || window.__rise?.p > .05 || TW.sec.getBoundingClientRect().bottom < innerHeight*.5){ waveNext = setTimeout(go, 2000); return; }
     wave(n++ ? null : tip); waveNext = setTimeout(go, 9000); };
@@ -504,7 +542,7 @@ function flyIn(f, instant){
   if(state.view !== 'tower') return;
   calm(); state.floor = f; state.view = 'floor'; state.unit = null;
   history.pushState({f}, '', '#floor='+f);
-  setHover(null); towerTip(null); floorImg(f);   // starts loading during the flight, ready on landing
+  PICK.card.hidden = true; setHover(null); towerTip(null); floorImg(f);   // starts loading during the flight, ready on landing
   const g = G(); if(g) g.killTweensOf([TW.canvas, EX.root, ...$$('.tw-ui')]);
   if(instant || RM || !g){ openExplorer(true); return; }
   if(scrollY > 4 && window.__lenis){ window.__lenis.scrollTo(0, {immediate:true, force:true}); window.__rise?.update(true); }   // the hero is the top of the page
@@ -662,7 +700,7 @@ function unitPanel(){
   const b3 = EX.panel.querySelector('.vbtn[data-v="3d"]'), warm = () => load3D().catch(() => {}); b3.onpointerenter = warm; b3.onfocus = warm;
   if($('#prevBtn')) $('#prevBtn').onclick = () => goUnit(state.prev);
   if($('#simBtn')) $('#simBtn').onclick = () => goUnit(sim);
-  $('#req').onclick = () => { if(u.st === 's' && sim){ goUnit(sim); return; } $('#dlgTitle').textContent = T(u.st === 'a' ? 'Price and viewing' : u.st === 'r' ? 'Join the waiting list' : 'Ask about similar homes'); $('#dlgUnit').textContent = `${T('Apartment {0} · {1}', u.id, T(u.type))} · ${u.net} ${M2}${u.st === 'a' ? ` · ${T(u.view + ' view')}` : ''}`; $('#dlgNote').hidden = $('#dlgHow').hidden = u.st !== 'a'; if($('#dlg').dataset.u !== u.id){ $('#dlg').dataset.u = u.id; $('#dlgForm').how.value = 'viewing'; } $('#dlgForm').hidden = false; $('#dlgOk').hidden = true; $('#dlg').showModal(); };
+  $('#req').onclick = () => { if(u.st === 's' && sim){ goUnit(sim); return; } $('#dlgTitle').textContent = T(u.st === 'a' ? 'Price and viewing' : u.st === 'r' ? 'Join the waiting list' : 'Ask about similar homes'); $('#dlgUnit').textContent = `${T('Apartment {0} · {1}', u.id, T(u.type))} · ${u.net} ${M2}${u.st === 'a' ? ` · ${T(u.view + ' view')}` : ''}`; $('#dlgNote').hidden = $('#dlgHow').hidden = u.st !== 'a'; if($('#dlg').dataset.u !== u.id){ $('#dlg').dataset.u = u.id; $('#dlgForm').how.value = 'viewing'; $('#dlgErr').textContent = ''; window.SAHRA_SEND?.free($('#dlgForm')); } $('#dlgForm').hidden = false; $('#dlgOk').hidden = true; $('#dlg').showModal(); };
   const g = G(); if(g && !RM) g.fromTo('.ex-panel > *', {y:14, opacity:0}, {y:0, opacity:1, duration:.5, stagger:.035, ease:'power2.out'});
 }
 /* the selected apartment's outline on the floor, as an inset() of the view: the view opens out of it */
@@ -686,8 +724,9 @@ $$('#exView [data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode
 $('#furnBtn').onclick = () => { furnished = !furnished; $('#furnBtn').setAttribute('aria-pressed', furnished); showUnitStage(); };
 $('#viewClose').onclick = leaveView;
 $('#dlgClose').onclick = () => $('#dlg').close(); $('#dlgDone').onclick = () => $('#dlg').close();
-$('#dlgForm').addEventListener('submit', e => { e.preventDefault(); const c = e.target.c, v = c.value.trim(); c.setCustomValidity(/^\S+@\S+\.\S+$/.test(v) || v.replace(/\D/g,'').length >= 9 ? '' : T('Enter a phone number or an email')); c.oninput = () => c.setCustomValidity(''); if(!e.target.reportValidity()) return; const f = e.target, id = state.unit.id;
-  $('#dlgOkText').textContent = state.unit.st !== 'a' ? T('An advisor will get back to you about Apartment {0} within one working day.', id) : T(`An advisor will send you the price of Apartment {0} and agree a ${f.how.value === 'viewing' ? 'viewing time' : 'time for your video tour'} within one working day.`, id);
+$('#dlgForm').addEventListener('submit', async e => { e.preventDefault(); const c = e.target.c, v = c.value.trim(); c.setCustomValidity(/^\S+@\S+\.\S+$/.test(v) || v.replace(/\D/g,'').length >= 9 ? '' : T('Enter a phone number or an email')); c.oninput = () => c.setCustomValidity(''); if(!e.target.reportValidity()) return; const f = e.target, id = state.unit.id, st = state.unit.st;
+  if(LIVE && !await window.SAHRA_SEND(f, $('#dlgErr'), {name:f.n.value, contact:v, how:f.how.value, unit:id})) return;
+  $('#dlgOkText').textContent = st !== 'a' ? T('An advisor will get back to you about Apartment {0} within one working day.', id) : T(`An advisor will send you the price of Apartment {0} and agree a ${f.how.value === 'viewing' ? 'viewing time' : 'time for your video tour'} within one working day.`, id);
   f.hidden = true; $('#dlgOk').hidden = false; $('#dlgDone').focus(); });
 addEventListener('keydown', e => { if(e.key !== 'Escape' || $('#dlg').open || goingBack) return;
   if(!EX.view.hidden) leaveView(); else if(state.unit) deselect(); else if(state.view !== 'tower') closeExplorer(); });
