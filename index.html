@@ -14,7 +14,7 @@
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Sahra Residences tower by the lagoon, Dubai">
 <meta name="twitter:card" content="summary_large_image">
-<script src="i18n.js?v=14"></script>
+<script src="i18n.js?v=18"></script>
 <style>
 /* v25: e-Ukraine by Dmytro Rastvortsev, CC BY 4.0, see fonts/LICENSE.txt */
 @font-face{font-family:"e-Ukraine";src:url(fonts/e-Ukraine-Light.woff2) format("woff2");font-weight:300;font-display:swap}
@@ -40,6 +40,23 @@ img,svg{display:block;max-width:100%}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover{background:var(--ink);color:var(--bg)}
 :focus-visible{outline:2px solid var(--clay);outline-offset:3px}html.from-link .ex :focus-visible{outline:none}
+
+/* a number that rolls */
+.roll{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;font-variant-numeric:tabular-nums}.roll i{display:inline-block;font-style:normal}.roll i+i{position:absolute;left:0;top:0}
+/* the tower in parts */
+section.parts{padding:0;background:#10151d;color:#f7f6f3}.pt-st{position:relative}.pt-pic{overflow:hidden}.pt-cam{position:relative}.pt-cam img{width:100%;height:100%;display:block}.pt-cam svg{position:absolute;inset:0;width:100%;height:100%;display:none}
+.pt-tx{padding:40px 4vw 56px}.pt-tx h2{font-size:clamp(28px,4.2vw,60px);line-height:1.04;margin-bottom:.7em;max-width:9em}.pt-tx ol{list-style:none}.pt-tx li{border-top:1px solid rgba(247,246,243,.24)}.pt-tx li:last-child{border-bottom:1px solid rgba(247,246,243,.24)}
+.pt-tx h3,.pt-tx h3 button{display:flex;justify-content:space-between;align-items:center;gap:16px;font:400 19px/1.25 var(--head);min-height:52px;width:100%}.pt-tx h3 button{border:0;background:none;cursor:pointer;text-align:left}.pt-tx h3 b{font-weight:400}.pt-tx h3 span{font-size:15px;color:#c9c5bb;white-space:nowrap}
+.pt-tx .in{padding-bottom:22px}.pt-tx p{font-size:16px;line-height:1.5;color:#dcd8cf}.pt-tx .n{margin-top:8px;color:#f7f6f3}.pt-tx .n:empty{display:none}.pt-tx .btn{margin-top:16px;padding:0 22px;min-height:46px;border:0;font-size:15px;cursor:pointer}
+.nw{white-space:nowrap}.parts.live{height:295vh;height:calc(100svh + 195vh)}.live .pt-st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}.live .pt-pic{position:absolute;inset:0}.live .pt-cam{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1s cubic-bezier(.3,.7,.15,1);will-change:transform}.live .pt-cam img{max-width:none}
+.live .pt-cam svg{display:block}.pt-cam g{opacity:0;transition:opacity .7s}.pt-cam g.on{opacity:1}.pt-cam .d{fill:rgba(9,13,20,.66)}.pt-cam .o{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.5}
+.live .pt-tx{position:absolute;inset:0 auto 0 0;width:min(46vw,620px);padding:80px 4vw 24px max(4vw,calc((100vw - 1240px)/2));display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(12,17,25,.94) 55%,rgba(12,17,25,.7) 80%,transparent)}
+.live .pt-tx h3 button{opacity:.78;transition:opacity .3s}.live .on h3 button{opacity:1}@media(hover:hover){.live .pt-tx h3 button:hover{opacity:1}}.live .d{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.3,.7,.15,1),visibility 0s .45s}.live .on .d{grid-template-rows:1fr;visibility:visible;transition-delay:0s}.live .in{overflow:hidden;padding:0}.live .in>:last-child{margin-bottom:22px}
+@media (max-width:900px) and (min-height:501px){.live .pt-pic{bottom:auto;height:40%}.live .pt-tx{inset:40% 0 0 0;width:auto;padding:18px 5vw 8px;justify-content:flex-start;background:#10151d}.live .pt-tx h2{margin-bottom:.4em;max-width:none}.live .pt-tx h3 button{min-height:44px;font-size:17px}.live .pt-tx p{font-size:15px;line-height:1.4}.live .pt-tx .btn{margin-top:10px;min-height:44px}.live .in>:last-child{margin-bottom:12px}}
+@media (max-width:900px) and (min-height:501px) and (max-height:730px){.live .pt-pic{height:34%}.live .pt-tx{top:34%;padding-top:12px}.live .pt-tx h2{font-size:24px}.live .pt-tx .btn{padding:0 18px;font-size:13px}}@media (max-width:900px) and (min-height:501px) and (max-height:600px){.live .pt-pic{height:27%}.live .pt-tx{top:27%;padding-top:8px}.live .pt-tx h2{font-size:21px}.live .pt-tx p{font-size:14px}}
+@media (max-width:560px) and (min-height:501px){.live .pt-pic{top:58px;height:calc(40% - 58px)}}@media (max-width:560px) and (min-height:501px) and (max-height:730px){.live .pt-pic{height:calc(34% - 58px)}}@media (max-width:560px) and (min-height:501px) and (max-height:600px){.live .pt-pic{height:calc(27% - 58px)}}
+@media (max-height:500px){.live .pt-tx{width:54vw;padding:44px 3vw 4px 5vw;background:linear-gradient(90deg,rgba(12,17,25,.95) 80%,transparent)}.live .pt-tx h2{font-size:21px;margin-bottom:2px;max-width:none}.live .pt-tx h3 button{min-height:40px;font-size:16px}.live .pt-tx p{font-size:14px;line-height:1.35}.live .pt-tx .btn{margin-top:5px;min-height:44px;padding:0 18px;font-size:13px}.live .in>:last-child{margin-bottom:8px}}
+@media (max-height:360px){.live .pt-tx{padding-top:16px}.live .pt-tx h2{font-size:18px}.live .pt-tx .in p:not(.n){display:none}}
 
 /* preloader */
 .pre{position:fixed;inset:0;z-index:100;display:flex;pointer-events:all}
@@ -417,13 +434,15 @@ dialog#dlg form .btn:not(.ghost):hover{background:var(--moss);color:#fff}
 .tu.lit{fill:rgba(var(--tc),.5);stroke:rgba(255,255,255,.8);stroke-width:1}
 .tu.lit:hover{fill:rgba(var(--tc),.8);stroke:#fff;stroke-width:1.6}
 .tu.off.lit{fill:rgba(40,40,40,.35)}
-.tw-tip.ucard{min-height:0;height:auto;display:flex;gap:14px;align-items:center;padding:12px 16px 12px 12px;white-space:normal;width:340px}
-.tw-tip.ucard .tc-plan{width:150px;flex:none;background:#f7f6f3;border-radius:8px;padding:4px}
-.tw-tip.ucard b{font-size:24px;margin-bottom:4px}
+.tw-tip.ucard{min-height:0;height:auto;display:flex;gap:14px;align-items:center;padding:12px 16px 12px 12px;white-space:normal;width:340px;max-width:calc(100vw - 24px)}
+.tw-tip.ucard .tc-plan{width:150px;flex:none;padding:4px}
+.tw-tip.ucard b{font-size:24px;margin-bottom:4px;white-space:normal}
 .tw-tip.ucard span{display:block;line-height:1.5}
 .tw-tip.ucard i{display:inline-flex;align-items:center;gap:6px;font:var(--medium) 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;font-style:normal;margin:6px 0 4px}
-.tw-tip.ucard i::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
-.tw-tip.ucard em{display:block;font:400 12px var(--sans);color:var(--clay);font-style:normal}
+.tw-tip.ucard em{display:block;font:400 12px var(--sans);color:#4a2712;font-style:normal}
+.tw-tip.ucard .st[data-s=r]{background:#80591a}.tw-tip.ucard .st[data-s=s]{background:#67625c}.tw-tip.ucard b{color:#141414}.tw-tip.ucard span{color:#2b2926}
+@supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.tw-tip.ucard{background:linear-gradient(135deg,rgba(255,255,255,.66),rgba(255,255,255,.54));-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 14px 40px -14px rgba(0,0,0,.45);border-radius:16px}.tc-plan .fp{fill-opacity:.42}}
+@media (prefers-reduced-transparency:reduce){.tw-tip.ucard{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}.tc-plan .fp{fill-opacity:1}}
 
 .card .txt .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .card .txt .cta-row .btn{padding:12px 20px;font-size:13px}
@@ -708,6 +727,18 @@ header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compac
   </div>
 </section>
 
+<section id="parts" class="parts" aria-label="The tower in parts">
+  <div class="pt-st">
+    <div class="pt-pic"><div class="pt-cam"><img loading="lazy" src="img/tower.webp" srcset="img/tower-1200.webp 1200w, img/tower.webp 2400w" sizes="(max-width: 900px) 280vw, 170vw" alt="Tower A from its top floors down to the courtyard"><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+    <div class="pt-tx"><h2 class="serif">Which floor suits you?</h2>
+      <ol>
+        <li data-f="21-24"><h3><b>Sky floors</b><span>21–24</span></h3><div class="d"><div class="in"><p>The four highest floors: the city to the north, the lagoon and park to the south.</p><p class="n"></p></div></div></li>
+        <li data-f="11-20"><h3><b>Mid floors</b><span>11–20</span></h3><div class="d"><div class="in"><p>Ten floors in the middle of the tower, with seven homes on each.</p><p class="n"></p></div></div></li>
+        <li data-f="3-10"><h3><b>Garden floors</b><span>3–10</span></h3><div class="d"><div class="in"><p>Closest to the courtyard and the park.</p><p class="n"></p></div></div></li>
+      </ol></div>
+  </div>
+</section>
+
 <section id="flats" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -880,7 +911,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&mm.classList.contains('open'
 
 // smart header
 const hdr=$('#hdr'),phone=matchMedia('(max-width:560px)');let last=0;   // on a phone the bar stays: it holds "Book a viewing"
-const onScroll=y=>{hdr.classList.toggle('compact',y>40);hdr.classList.toggle('hide',!phone.matches&&y>last&&y>160&&!mm.classList.contains('open'));const lr=$('#life').getBoundingClientRect();hdr.classList.toggle('dark',lr.top<40&&lr.bottom>40&&!mm.classList.contains('open'));last=y};
+const onScroll=y=>{hdr.classList.toggle('compact',y>40);hdr.classList.toggle('hide',!phone.matches&&y>last&&y>160&&!mm.classList.contains('open'));const under=['#life','#parts'].some(s=>{const r=$(s).getBoundingClientRect();return r.top<40&&r.bottom>40});hdr.classList.toggle('dark',under&&!mm.classList.contains('open'));last=y};
 
 // form
 /* with the server a request really goes to the sales team: the button waits, a failure is said and nothing typed is lost */
@@ -994,7 +1025,7 @@ if(!RM)gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.hscroll
   <div id="dlgOk" hidden><h2 class="serif">Thank you</h2><p class="dlg-sub"><span id="dlgOkText">An advisor will get back to you within one working day.</span> <span class="concept">(Concept page — nothing is sent.)</span><span class="saved">(Concept page: your request is saved in a demo database.)</span></p><button class="btn wide" id="dlgDone">Close</button></div>
 </dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script defer src="maps.js?v=2"></script>
-<script defer src="explorer.js?v=64"></script>
+<script defer src="maps.js?v=3"></script>
+<script defer src="explorer.js?v=68"></script>
 </body>
 </html>

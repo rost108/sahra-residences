@@ -110,9 +110,9 @@ function draw2D(g,it){
 }
 function drawLayout(g, L, {furn=true, labels=true, fills=true} = {}){
   const W=L.W, FILL={wood:'#f3ede3',tile:'#e9eeee',hall:'#f1eee8'};
-  el('rect',{x:0,y:-1.5,width:W,height:1.5,fill:'#ebe7df'},g);
+  el('rect',{x:0,y:-1.5,width:W,height:1.5,fill:'#ebe7df',class:'fp'},g);
   el('line',{x1:0,y1:-1.5,x2:W,y2:-1.5,stroke:'#8c877f','stroke-width':.05},g);
-  for(const r of L.rooms) el('rect',{x:r[1],y:r[2],width:r[3],height:r[4],fill:fills?FILL[r[5]]:'#fff'},g);
+  for(const r of L.rooms) el('rect',{x:r[1],y:r[2],width:r[3],height:r[4],fill:fills?FILL[r[5]]:'#fff',class:'fp'},g);
   if(furn){ const fg=el('g',{class:'furn'},g); for(const it of L.items) draw2D(fg,it); }
   const wl=el('g',{stroke:'#2b2a28','stroke-linecap':'square'},g);
   for(const [a,b,c,d] of L.walls) el('line',{x1:a,y1:b,x2:c,y2:d,'stroke-width':.12},wl);
@@ -337,7 +337,7 @@ const KIND = {'Studio':'studio', '1 bed':'one-bedroom', '2 bed':'two-bedroom', '
 const TW = {sec:$('#choose'), canvas:$('#twCanvas'), svg:$('#twSvg'), tip:$('#twTip'), list:$('#twList'), chips:$('#twChips')};
 const TR = MAP.tower.res;
 const upright = () => innerWidth <= 1024 && innerHeight > innerWidth;
-const ROOF = .125, BASE = .819, TL = .5389, TRR = .7415;   // the tower inside the picture
+const ROOF = .125, BASE = .819, TL = .5389, TRR = .7295;   // the tower inside the picture
 const offX = n => { let x = 0; while(n && n !== TW.sec){ x += n.offsetLeft; n = n.offsetParent; } return x; };
 const offY = n => { let y = 0; while(n && n !== TW.sec){ y += n.offsetTop; n = n.offsetParent; } return y; };
 const lying = () => innerWidth < 1025 && innerHeight < 481 && innerWidth > innerHeight;
@@ -362,10 +362,20 @@ function setHover(f){
   TW.svg.querySelectorAll('.tu').forEach(p => p.classList.toggle('lit', +p.dataset.f === f));
   TW.list.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.f === f));
 }
+/* the number of a floor rolls the way the change goes: up for a higher floor. While a finger runs over many floors at once the numbers simply change */
+let rolled = 0;
+function rollFloor(el, f, old){
+  const [a, b] = T('Floor {0}', '|').split('|'), box = document.createElement('span'), now = document.createElement('i'), t = performance.now(), quick = t - rolled < 140;
+  now.textContent = f; box.className = 'roll'; box.append(now); el.replaceChildren(a, box, b); if(!old || old === f) return; rolled = t; if(RM || quick || !now.animate) return;
+  const was = document.createElement('i'), d = f > old ? 1 : -1, o = {duration:300, easing:'cubic-bezier(.2,.8,.2,1)'}; was.textContent = old; was.setAttribute('aria-hidden', 'true'); box.append(was);
+  now.animate([{transform:`translateY(${75*d}%)`, opacity:0, filter:'blur(4px)'}, {transform:'none', opacity:1, filter:'none'}], o);
+  const w = was.animate([{transform:'none', opacity:1}, {transform:`translateY(${-75*d}%)`, opacity:0, filter:'blur(4px)'}], {...o, duration:200, fill:'forwards'}); w.onfinish = w.oncancel = () => was.remove();
+}
+let tipF = null;
 function towerTip(f, e){
-  if(!f || !e){ TW.tip.style.opacity = 0; return; }
+  if(!f || !e){ TW.tip.style.opacity = 0; tipF = null; return; }
   const n = avail(f).length, b = TW.sec.getBoundingClientRect();
-  TW.tip.innerHTML = `<b>${T('Floor {0}', f)}</b><span>${n ? `${T('{0} {1} available', n, plural(n))}${filter !== 'all' ? ' · '+T(filter) : ''}` : filter === 'all' ? T('Fully reserved') : T('No {0} homes available', T(filter))}</span>`;
+  if(tipF !== f || !TW.tip.querySelector('.roll')){ TW.tip.innerHTML = `<b></b><span>${n ? `${T('{0} {1} available', n, plural(n))}${filter !== 'all' ? ' · '+T(filter) : ''}` : filter === 'all' ? T('Fully reserved') : T('No {0} homes available', T(filter))}</span>`; rollFloor(TW.tip.firstChild, f, tipF); tipF = f; }
   TW.tip.style.left = (e.clientX - b.left + 18)+'px'; TW.tip.style.top = (e.clientY - b.top + 14)+'px'; TW.tip.style.opacity = 1;
 }
 /* illustrative "from" price of each type: the only table. The question "How much…" and <noscript> in index.html repeat it as text */
@@ -453,9 +463,9 @@ function floorAt(x, y, held){   // held: the finger is already choosing and may 
   const gap = f => Math.abs(py - (top(f) + low(f))/2);   // the bands overlap at the corner of the house: the nearest middle wins
   return FLOORS.reduce((a, f) => gap(f) < gap(a) ? f : a, FLOORS[0]);
 }
-function fingerTip(f, title, text){
+function fingerTip(f, title, text, old){
   const t = TW.tip, n = avail(f).length; t.classList.remove('ucard');
-  t.innerHTML = `<b>${title || T('Floor {0}', f)}</b><span>${text ? text.trim() : (n ? T('{0} {1} available', n, plural(n)) : filter === 'all' ? T('Fully reserved') : T('No {0} homes available', T(filter)))}</span>`;
+  t.innerHTML = `<b>${title || ''}</b><span>${text ? text.trim() : (n ? T('{0} {1} available', n, plural(n)) : filter === 'all' ? T('Fully reserved') : T('No {0} homes available', T(filter)))}</span>`; if(!title) rollFloor(t.firstChild, f, old);
   const c = TW.canvas, x = c.offsetLeft + TL*c.offsetWidth - t.offsetWidth - 8, y = c.offsetTop + centroid(MAP.tower.floors[f])[1]*c.offsetHeight - t.offsetHeight/2;
   t.style.left = Math.max(8, x) + 'px'; t.style.top = Math.max(70, y) + 'px'; t.style.opacity = 1;
 }
@@ -463,7 +473,7 @@ function fingerTip(f, title, text){
   const mine = e => [...e.changedTouches].find(p => t0 && p.identifier === t0.id);
   const still = e => { if(t0 && e.cancelable) e.preventDefault(); };   // while a floor is being chosen no finger scrolls the page
   const drop = () => { t0 = null; removeEventListener('touchmove', still); };
-  const show = f => { if(f !== hoverF){ setHover(f); fingerTip(f); barTo(f); } };
+  const show = f => { if(f !== hoverF){ const old = hoverF; setHover(f); fingerTip(f, null, null, old); barTo(f); } };
   TW.svg.addEventListener('touchstart', e => {
     if(t0) return; calm(); unpick(); if(e.touches.length > 1 || state.view !== 'tower') return;
     const p = e.changedTouches[0], f = floorAt(p.clientX, p.clientY); if(!f) return;
@@ -519,12 +529,13 @@ function unitCard(u, e){
   const t = TW.tip;
   if(!u){ t.style.opacity = 0; t.classList.remove('ucard'); _cardU = null; return; }
   if(_cardU !== u){ _cardU = u; t.classList.add('ucard');
-    t.innerHTML = `<svg class="tc-plan" viewBox="-.6 -2 ${LAYOUT[u.lay].W + 1.2} 10.6"></svg><div><b>${T('Apartment {0}', u.id)}</b><span>${T(u.type)} · ${u.net} ${M2} · ${T(u.view)}</span><i class="st" style="--c:${STATUS[u.st][1]}">${T(STATUS[u.st][0])}</i><em>${T(u.st === 'a' ? 'Click to open the plan' : 'Click to view')}</em></div>`;
+    t.innerHTML = `<svg class="tc-plan" viewBox="-.6 -2 ${LAYOUT[u.lay].W + 1.2} 10.6"></svg><div><b>${T('Apartment {0}', u.id)}</b><span>${T(u.type)} · ${u.net} ${M2} · ${T(u.view)}</span><i class="st" data-s="${u.st}" style="--c:${STATUS[u.st][1]}">${T(STATUS[u.st][0])}</i><em>${T(u.st === 'a' ? 'Click to open the plan' : 'Click to view')}</em></div>`;
     drawHome(t.querySelector('svg'), u, {furn:true});
   }
   const b = TW.sec.getBoundingClientRect(), w = t.offsetWidth || 340, h = t.offsetHeight || 160;
   let x = e.clientX - b.left + 22, y = e.clientY - b.top - h/2;
   if(x + w > b.width - 12) x = e.clientX - b.left - w - 22;
+  if(x < 12){ x = Math.max(12, Math.min(b.width - w - 12, x + w/2 + 22)); y = e.clientY - b.top - h - 22; if(y < 70) y = e.clientY - b.top + 22; }   // no room on either side: above the pointer, or under it
   t.style.left = x + 'px'; t.style.top = Math.max(70, Math.min(b.height - h - 12, y)) + 'px'; t.style.opacity = 1;
 }
 function flyToUnit(u){
@@ -538,13 +549,14 @@ const FR = MAP.floor.res;
 const layoutFloor = () => contain(EX.canvas, FR[0], FR[1], EX.stage, innerWidth < 900 ? 8 : 36);
 const lockScroll = on => { for(const n of $$('#hdr,#mmenu,main,footer')) n.inert = on; document.documentElement.classList.toggle('ex-lock', on); const l = window.__lenis; if(l) on ? l.stop() : l.start(); };
 
+let opener = null;   // the button of a lower section that opened the plans: the visitor comes back to it
 function flyIn(f, instant){
   if(state.view !== 'tower') return;
   calm(); state.floor = f; state.view = 'floor'; state.unit = null;
   history.pushState({f}, '', '#floor='+f);
   PICK.card.hidden = true; setHover(null); towerTip(null); floorImg(f);   // starts loading during the flight, ready on landing
   const g = G(); if(g) g.killTweensOf([TW.canvas, EX.root, ...$$('.tw-ui')]);
-  if(instant || RM || !g){ openExplorer(true); return; }
+  if(instant || RM || !g){ openExplorer(instant !== 'near'); return; }
   if(scrollY > 4 && window.__lenis){ window.__lenis.scrollTo(0, {immediate:true, force:true}); window.__rise?.update(true); }   // the hero is the top of the page
   const c = TW.canvas, [cx, cy] = centroid(MAP.tower.floors[f]);
   const px = c.offsetLeft + cx*c.offsetWidth, py = c.offsetTop + cy*c.offsetHeight;
@@ -571,7 +583,7 @@ function closeExplorer(fromPop){
   if(!fromPop) nav({}, location.pathname);
   closeView(); state.view = 'tower'; state.unit = null;
   const g = G(), c = TW.canvas;
-  const done = () => { EX.root.hidden = true; lockScroll(false); EX.canvas.style.transform = ''; TW.list.querySelector(`[data-f="${state.floor}"]`)?.focus({preventScroll:true}); };
+  const done = () => { EX.root.hidden = true; lockScroll(false); EX.canvas.style.transform = ''; (opener || TW.list.querySelector(`[data-f="${state.floor}"]`))?.focus({preventScroll:true}); opener = null; };
   if(RM || !g){ done(); c.style.transform = ''; c.style.filter = ''; $$('.tw-ui').forEach(e => { e.style.opacity = 1; e.style.transform = ''; }); return; }
   g.killTweensOf([c, EX.root, ...$$('.tw-ui')]);
   g.to(EX.root, {opacity:0, duration:.45, ease:'power2.in', onComplete:done});
@@ -659,7 +671,7 @@ function floorPanel(){
   const f = state.floor, n = avail(f).length;
   EX.panel.innerHTML = `${LANGLINK}<button class="ex-back" id="exBackT">${T('← Tower')}</button>
     <span class="eyebrow">${T('Tower A')} · ${T(f > 20 ? 'Sky floors' : f > 10 ? 'Mid floors' : 'Garden floors')}</span>
-    <div class="ex-fl"><h2 class="serif">${T('Floor {0}', f)}</h2><span class="step"><button id="fUp" aria-label="${T('Floor above')}" ${f >= 24 ? 'disabled' : ''}>↑</button><button id="fDn" aria-label="${T('Floor below')}" ${f <= 3 ? 'disabled' : ''}>↓</button></span></div>
+    <div class="ex-fl"><h2 class="serif" id="exFl">${T('Floor {0}', f)}</h2><span class="step"><button id="fUp" aria-label="${T('Floor above')}" ${f >= 24 ? 'disabled' : ''}>↑</button><button id="fDn" aria-label="${T('Floor below')}" ${f <= 3 ? 'disabled' : ''}>↓</button></span></div>
     <p class="lead">${filter === 'all' ? T('{0} of 7 homes available.', n) : T('{0} {1} {2} available on this floor.', n || T('No'), EN ? KIND[filter] : T(filter), plural(n))} ${T('North side looks over the city, south side over the lagoon and park.')}</p>
     ${chipsHTML()}
     <ul class="units">${DATA[f].map(u => `<li><button data-u="${u.id}" class="${match(u) ? '' : 'off'}${u.st === 's' ? ' sold' : ''}"><b>${u.id}</b><span>${T(u.type)} · ${u.net}\u00a0${M2}<small>${T(u.view)} · ${EN ? `balcony\u00a0${u.balc}\u00a0m²` : T('balcony {0} m²', N(u.balc))}</small></span><span class="st" style="--c:${STATUS[u.st][1]}">${T(STATUS[u.st][0])}</span></button></li>`).join('')}</ul>
@@ -672,11 +684,11 @@ function floorPanel(){
     b.onclick = () => selectUnit(u); });
 }
 function changeFloor(d){
-  const f = Math.min(24, Math.max(3, state.floor + d)); if(f === state.floor) return;
+  const old = state.floor, f = Math.min(24, Math.max(3, old + d)); if(f === old) return;
   state.floor = f; history.replaceState({f}, '', '#floor='+f);
   const g = G();
   if(g && !RM){ g.fromTo(EX.canvas, {y:d > 0 ? 40 : -40, opacity:.4}, {y:0, opacity:1, duration:.6, ease:'power3.out'}); }
-  renderFloor(); floorPanel(); const b = $(d > 0 ? '#fUp' : '#fDn'); (b.disabled ? $(d > 0 ? '#fDn' : '#fUp') : b).focus({preventScroll:true});
+  renderFloor(); floorPanel(); rollFloor($('#exFl'), f, old); const b = $(d > 0 ? '#fUp' : '#fDn'); (b.disabled ? $(d > 0 ? '#fDn' : '#fUp') : b).focus({preventScroll:true});
 }
 /* nearest available home of the same type */
 function similar(u){ let best = null; for(const f of FLOORS) for(const x of DATA[f]) if(x.type === u.type && x.st === 'a' && x.id !== u.id){ const d = Math.abs(f - u.floor) + (x.k === u.k ? 0 : .5); if(!best || d < best.d) best = {x, d}; } return best && best.x; }
@@ -866,6 +878,29 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tour
 if(history.state?.tour) tourOpen(0, true);   // page reloaded inside the tour
 window.__tour = {open:tourOpen, go:tourGo, TR_};
 
+/* ---------------- the tower in parts: the page scrolls, the camera goes from the top floors to the ground ---------------- */
+(() => {
+  const $ = (s, c = document) => c.querySelector(s), sec = $('#parts'); if(!sec) return;
+  const pic = $('.pt-pic', sec), cam = $('.pt-cam', sec), svg = $('svg', cam), li = [...sec.querySelectorAll('li')], F = MAP.tower.floors;
+  const Z = li.map(e => { const [a, b] = (e.dataset.f || '').split('-').map(Number);
+    const up = F[b], lo = F[a]; return {a, b, box:[...up.slice(0, 3), ...lo.slice(3)], x:.633, y:(up[1][1] + lo[4][1])/2}; });
+  svg.innerHTML = Z.map(z => { const d = 'M' + z.box.map(q => q.join(' ')).join('L') + 'Z'; return `<g><path class="d" fill-rule="evenodd" d="M0 0H1V1H0Z${d}"/><path class="o" vector-effect="non-scaling-stroke" d="${d}"/></g>`; }).join('');
+  const KIND = [['Studio', '{0} studio'], ['1 bed', '{0} one-bed'], ['2 bed', '{0} two-bed'], ['3 bed', '{0} three-bed']];
+  li.forEach((e, i) => { const z = Z[i];
+    const all = FLOORS.filter(f => f >= z.a && f <= z.b), free = all.flatMap(f => DATA[f]).filter(u => u.st === 'a'), top = Math.max(...(free.length ? free.map(u => u.floor) : all));
+    $('.n', e).innerHTML = free.length ? T('{0} available: {1}', free.length, KIND.map(([t, k]) => [free.filter(u => u.type === t).length, k]).filter(x => x[0]).map(([n, k], j, a) => `<span class="nw">${T(k === '{0} studio' && n > 1 ? '{0} studios' : k, n)}${j < a.length - 1 ? ',' : ''}</span>`).join(' ')) : T('Fully reserved');
+    const b = document.createElement('button'); b.className = 'btn light'; b.innerHTML = `${T('Plans of floor {0}', top)} <span aria-hidden="true">→</span>`; b.onclick = () => { opener = b; filter = 'all'; drawTower(); flyIn(top, 'near'); }; $('.in', e).append(b); });
+  if(RM) return;
+  sec.classList.add('live'); let cur = -1, ask = 0;
+  const run = () => (sec.offsetHeight - pic.parentNode.offsetHeight), go = i => { const y = sec.getBoundingClientRect().top + scrollY + run()*(i + .5)/li.length, l = window.__lenis; l ? l.scrollTo(y, {duration:.9}) : scrollTo({top:y, behavior:'smooth'}); };
+  const heads = li.map((e, i) => { const h = $('h3', e), b = document.createElement('button'); b.type = 'button'; b.append(...h.childNodes); h.append(b); $('.d', e).id = 'pt' + i; b.setAttribute('aria-controls', 'pt' + i); b.onclick = () => go(i); return b; });
+  const look = () => { const w = pic.offsetWidth, h = pic.offsetHeight, z = Z[cur], slim = innerWidth <= 900 && innerHeight > 500, base = Math.max((slim ? 2.5 : 1.8)*h, w/TR[0]*TR[1]), bw = base*TR[0]/TR[1], s = Math.max(z.b - z.a > 5 ? (slim ? .72 : .84) : 1, w/bw, h/base), at = innerHeight <= 500 ? .77 : innerWidth > 900 ? .7 : .5, mid = h/2;
+    cam.style.width = bw + 'px'; cam.style.height = base + 'px'; const c = (v, lo) => Math.min(0, Math.max(lo, v)); cam.style.transform = `translate3d(${c(w*at - z.x*bw*s, w - bw*s)}px,${c(mid - z.y*base*s, h - base*s)}px,0) scale(${s})`; };
+  const show = i => { if(i === cur) return; cur = i; li.forEach((e, k) => { e.classList.toggle('on', k === i); heads[k].setAttribute('aria-expanded', k === i); svg.children[k].classList.toggle('on', k === i); }); look(); };
+  const draw = () => { ask = 0; const p = -sec.getBoundingClientRect().top/Math.max(1, run()); show(Math.max(0, Math.min(li.length - 1, Math.floor(p*li.length)))); };
+  const plan = () => { ask ||= requestAnimationFrame(draw); };
+  addEventListener('scroll', plan, {passive:true}); new ResizeObserver(() => { if(cur >= 0) look(); plan(); }).observe(pic); draw();
+})();
 /* ---------------- home types (cards) ---------------- */
 (function homeTypes(){
   const NAME = {'Studio':'Studio','1 bed':'One bedroom','2 bed':'Two bedrooms','3 bed':'Three bedrooms'};

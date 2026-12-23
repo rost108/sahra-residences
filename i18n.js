@@ -27,6 +27,10 @@ const uk = {
   // concept
   'A quarter that makes you slow down':'Квартал, де хочеться сповільнитися',
   'Towers line the perimeter, so the courtyard stays shaded, quiet and green all year. Cars go straight underground, so children have a car-free courtyard to play in.':'Вежі стоять по периметру, тому двір цілий рік затінений, тихий і зелений. Автомобілі одразу заїжджають під землю, і діти граються у дворі без машин.',
+  'The tower in parts':'Вежа по частинах','Tower A from its top floors down to the courtyard':'Вежа A від верхніх поверхів до двору','Which floor suits you?':'На якому поверсі жити?','{0} available: {1}':'Вільних: {0} · {1}','{0} studio':'студія {0}','{0} studios':'студій {0}','{0} one-bed':'з 1 спальнею {0}','{0} two-bed':'з 2 спальнями {0}','{0} three-bed':'з 3 спальнями {0}','Plans of floor {0}':'Плани поверху {0}',
+  'The four highest floors: the city to the north, the lagoon and park to the south.':'Чотири найвищі поверхи: на північ місто, на південь лагуна й парк.',
+  'Ten floors in the middle of the tower, with seven homes on each.':'Десять поверхів у середині вежі, на кожному сім квартир.','Closest to the courtyard and the park.':'Найближчі до двору й парку.',
+  
   'residential towers':'житлові вежі','ha private courtyard':'га закритого двору','homes in the quarter':'квартир у кварталі','steps to the lagoon':'кроків до лагуни',
   // home types
   'Four types of home':'Чотири типи квартир','From a 38 m² studio to a 112 m² three-bedroom. Every home has floor-to-ceiling glass and its own balcony. Live availability below.':'Від студії 38 м² до квартири 112 м² з трьома спальнями. У кожній — вікна від підлоги до стелі й власний балкон. Нижче видно, скільки квартир вільно.',
