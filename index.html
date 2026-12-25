@@ -56,7 +56,8 @@ section.parts{padding:0;background:#10151d;color:#f7f6f3}.pt-st{position:relativ
 @media (max-width:900px) and (min-height:501px) and (max-height:730px){.live .pt-pic{height:34%}.live .pt-tx{top:34%;padding-top:12px}.live .pt-tx h2{font-size:24px}.live .pt-tx .btn{padding:0 18px;font-size:13px}}@media (max-width:900px) and (min-height:501px) and (max-height:600px){.live .pt-pic{height:27%}.live .pt-tx{top:27%;padding-top:8px}.live .pt-tx h2{font-size:21px}.live .pt-tx p{font-size:14px}}
 @media (max-width:560px) and (min-height:501px){.live .pt-pic{top:58px;height:calc(40% - 58px)}}@media (max-width:560px) and (min-height:501px) and (max-height:730px){.live .pt-pic{height:calc(34% - 58px)}}@media (max-width:560px) and (min-height:501px) and (max-height:600px){.live .pt-pic{height:calc(27% - 58px)}}
 @media (max-height:500px){.live .pt-tx{width:54vw;padding:44px 3vw 4px 5vw;background:linear-gradient(90deg,rgba(12,17,25,.95) 80%,transparent)}.live .pt-tx h2{font-size:21px;margin-bottom:2px;max-width:none}.live .pt-tx h3 button{min-height:40px;font-size:16px}.live .pt-tx p{font-size:14px;line-height:1.35}.live .pt-tx .btn{margin-top:5px;min-height:44px;padding:0 18px;font-size:13px}.live .in>:last-child{margin-bottom:8px}}
-@media (max-height:360px){.live .pt-tx{padding-top:16px}.live .pt-tx h2{font-size:18px}.live .pt-tx .in p:not(.n){display:none}}
+@media (max-height:430px){.live .pt-tx{padding-top:76px}.live .pt-tx .in p:not(.n){display:none}.live .pt-tx .n{margin-top:0}}/* the heading stays clear of the header */
+@media (max-height:360px){.live .pt-tx h2{font-size:18px}}@media (max-height:350px){.live .pt-tx{padding-top:70px}.live .pt-tx h3 button{min-height:36px;font-size:15px}.live .pt-tx .in .n{display:none}.live .pt-tx .btn{margin-top:2px}.live .in>:last-child{margin-bottom:4px}}
 
 /* preloader */
 .pre{position:fixed;inset:0;z-index:100;display:flex;pointer-events:all}
@@ -178,7 +179,7 @@ html.loading{overflow-anchor:none}
 .step p{color:var(--muted);font-size:15px}
 
 /* cta */
-.cta{background:linear-gradient(rgba(23,44,46,.8),rgba(23,44,46,.86)),url("img/tower-1200.webp") center/cover;color:var(--bg);border-radius:36px;padding:clamp(40px,7vw,96px);display:grid;grid-template-columns:1.2fr 1fr;gap:48px}
+.cta{background:linear-gradient(rgba(23,44,46,.8),rgba(23,44,46,.86)),url("img/tower-1200.webp?v=2") center/cover;color:var(--bg);border-radius:36px;padding:clamp(40px,7vw,96px);display:grid;grid-template-columns:1.2fr 1fr;gap:48px}
 .cta h2{font-size:clamp(40px,5.5vw,80px);line-height:1}
 form{display:grid;gap:14px}
 .field{display:grid;gap:6px}
@@ -558,7 +559,7 @@ dialog#dlg .seg label{margin:0;font-size:15px;letter-spacing:0;text-transform:no
 /* v33: the tower stays, the camera climbs to its top floors, the night city appears over it. The script adds .go; without it (reduced motion, no JavaScript) the two pictures meet in a soft dusk */
 .rise{--bar:0px;--under:0px;--minh:620px;position:relative;background:#232a3b}
 @supports (height:100lvh){.rise{--bar:calc(100lvh - 100svh + var(--under))}}
-.rise.go .tw-canvas::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:70%;background:linear-gradient(90deg,#046cb0 4%,#046bb0 12%,#046db0 19%,#046bb1 27%,#0668af 35%,#0464a8 42%,#0560a4 50%,#045d9f 58%,#055a9d 65%,#055595 73%,#05508e 81%,#044a88 88%,#034781 96%)}/* the same sky above the picture */
+.rise.go .tw-canvas::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:70%;background:linear-gradient(90deg,#566787 4%,#576989 12%,#5c6d8d 19%,#5a6e8f 27%,#5a6d90 35%,#586c8e 42%,#576b8d 50%,#576b8d 58%,#566a8c 65%,#506587 73%,#4d6184 81%,#4b5f7f 88%,#475b7b 96%)}/* the same sky above the picture */
 .tw-night{position:absolute;inset:0;background:#0b0d10;opacity:0;pointer-events:none}
 .rise.go{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;height:calc(max(100vh,var(--minh)) + 70vh);height:calc(max(100lvh + var(--under),var(--minh)) + 70svh)}
 .rise.go>*{grid-area:1/1;position:sticky;top:0}
@@ -582,7 +583,7 @@ dialog#dlg .seg label{margin:0;font-size:15px;letter-spacing:0;text-transform:no
 }
 @keyframes rise-pin{to{transform:translateY(var(--end))}}@keyframes rise-pin2{to{transform:translateY(var(--end2))}}
 /* where the picture ends above the edge of the screen, its water goes on as a reflection */
-.tw-canvas.short::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:22%;transform:scaleY(-1);background:linear-gradient(0deg,rgba(35,42,59,0),#232a3b),url(img/tower.webp) 0 100%/100% 454.5%;transition:opacity 1s}body.locked .tw-canvas.short::after{opacity:0}
+.tw-canvas.short::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:22%;transform:scaleY(-1);background:linear-gradient(0deg,rgba(35,42,59,0),#232a3b),url(img/tower.webp?v=2) 0 100%/100% 454.5%;transition:opacity 1s}body.locked .tw-canvas.short::after{opacity:0}
 /* v30: the words never catch a click meant for the tower */
 .tw-copy .wrap>*{pointer-events:none}.tw-copy .chips button,.tw-copy .wrap>.tour-cta{pointer-events:auto}
 @media (max-width:1024px) and (max-height:480px) and (orientation:landscape){
@@ -671,7 +672,7 @@ header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compac
 <div class="rise"><!-- from the tower up to the city: see "rise" in the script -->
 <section class="hero tw" id="choose" aria-label="Choose a floor">
   <div class="tw-canvas" id="twCanvas">
-    <img src="img/tower.webp" srcset="img/tower-1200.webp 1200w, img/tower.webp 2400w" sizes="(max-width: 900px) 280vw, 100vw" alt="Sahra Residences, Tower A, at dusk on the lagoon" fetchpriority="high">
+    <img src="img/tower.webp?v=2" srcset="img/tower-1200.webp?v=2 1200w, img/tower.webp?v=2 2400w" sizes="(max-width: 900px) 280vw, 100vw" alt="Sahra Residences, Tower A, at dusk on the lagoon" fetchpriority="high">
     <svg id="twSvg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-label="Floors of the tower"></svg>
   </div>
   <div class="tw-grad" aria-hidden="true"></div>
@@ -729,7 +730,7 @@ header#hdr.dark .lang{color:#fff}@media (min-width:901px){header#hdr:not(.compac
 
 <section id="parts" class="parts" aria-label="The tower in parts">
   <div class="pt-st">
-    <div class="pt-pic"><div class="pt-cam"><img loading="lazy" src="img/tower.webp" srcset="img/tower-1200.webp 1200w, img/tower.webp 2400w" sizes="(max-width: 900px) 280vw, 170vw" alt="Tower A from its top floors down to the courtyard"><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+    <div class="pt-pic"><div class="pt-cam"><img loading="lazy" src="img/tower.webp?v=2" srcset="img/tower-1200.webp?v=2 1200w, img/tower.webp?v=2 2400w" sizes="(max-width: 900px) 280vw, 170vw" alt="Tower A from its top floors down to the courtyard"><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
     <div class="pt-tx"><h2 class="serif">Which floor suits you?</h2>
       <ol>
         <li data-f="21-24"><h3><b>Sky floors</b><span>21–24</span></h3><div class="d"><div class="in"><p>The four highest floors: the city to the north, the lagoon and park to the south.</p><p class="n"></p></div></div></li>
@@ -1025,7 +1026,7 @@ if(!RM)gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.hscroll
   <div id="dlgOk" hidden><h2 class="serif">Thank you</h2><p class="dlg-sub"><span id="dlgOkText">An advisor will get back to you within one working day.</span> <span class="concept">(Concept page — nothing is sent.)</span><span class="saved">(Concept page: your request is saved in a demo database.)</span></p><button class="btn wide" id="dlgDone">Close</button></div>
 </dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script defer src="maps.js?v=3"></script>
-<script defer src="explorer.js?v=68"></script>
+<script defer src="maps.js?v=4"></script>
+<script defer src="explorer.js?v=69"></script>
 </body>
 </html>

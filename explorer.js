@@ -536,7 +536,7 @@ function unitCard(u, e){
   let x = e.clientX - b.left + 22, y = e.clientY - b.top - h/2;
   if(x + w > b.width - 12) x = e.clientX - b.left - w - 22;
   if(x < 12){ x = Math.max(12, Math.min(b.width - w - 12, x + w/2 + 22)); y = e.clientY - b.top - h - 22; if(y < 70) y = e.clientY - b.top + 22; }   // no room on either side: above the pointer, or under it
-  t.style.left = x + 'px'; t.style.top = Math.max(70, Math.min(b.height - h - 12, y)) + 'px'; t.style.opacity = 1;
+  t.style.left = x + 'px'; t.style.top = Math.max(70, Math.min(Math.min(b.height, innerHeight - b.top) - h - 12, y)) + 'px'; t.style.opacity = 1;
 }
 function flyToUnit(u){
   unitCard(null); flyIn(u.floor);
